@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      APP_PORT: '3000'
+      DATABASE_URL: '/app/data/todo-app.db'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3000/health']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s

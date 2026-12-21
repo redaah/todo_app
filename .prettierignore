@@ -1,0 +1,11 @@
+*.md
+.claude/
+specs/
+roadmap/
+package-lock.json
+data/
+docs/index.html
+test-results/
+playwright-report/
+coverage/
+dist/

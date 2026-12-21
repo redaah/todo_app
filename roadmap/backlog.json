@@ -1,0 +1,209 @@
+{
+  "items": [
+    {
+      "id": "F1",
+      "title": "See the task list",
+      "description": "The home page (/) lists every saved task, oldest first, showing open and finished tasks together, and says 'No tasks yet' when there are none. On start the app creates the tasks table (title, done flag, created time) if it is missing, so a fresh database works. Every other feature builds on this page.",
+      "priority": "P1",
+      "tags": [
+        "tasks",
+        "ui"
+      ],
+      "status": "done",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "DATABASE_URL points at a temp file that does not exist yet",
+          "when": "the app is created and GET / runs",
+          "then": "the file exists, the response is 200, the body contains 'No tasks yet' and zero [data-testid=\"task-row\"] elements",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-2",
+          "given": "tasks seeded directly in the database: 'Call Bob' (open, created 10:00) and 'Buy milk' (done, created 10:05)",
+          "when": "GET /",
+          "then": "exactly two [data-testid=\"task-row\"] elements appear in the order 'Call Bob', 'Buy milk'; the 'Buy milk' row's checkbox is checked and the 'Call Bob' row's is not; 'No tasks yet' is absent",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "two tasks with the same created time",
+          "when": "GET /",
+          "then": "the one with the lower id is listed first",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-4",
+          "given": "a task titled '<b>x</b>'",
+          "when": "GET /",
+          "then": "its [data-testid=\"task-row\"] contains '&lt;b&gt;x&lt;/b&gt;' and the body does not contain the raw '<b>x</b>'",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-5",
+          "given": "the tasks table has been dropped after start",
+          "when": "GET /",
+          "then": "the response is 500, the body contains 'Could not load tasks', and it does not contain the SQLite error message, '.ts', or a line starting with '    at '",
+          "verify": "integration"
+        }
+      ],
+      "design_ref": "roadmap/designs/F1-task-list.md",
+      "depends_on": [],
+      "notes": "From .claude/sprint-zero-manifest.md (product definition, Core Features 1). Table creation moved here from F4 after critique (F1 cannot list on a fresh database without it). No e2e: F2 and F3 drive this page in the browser."
+    },
+    {
+      "id": "F2",
+      "title": "Add a task",
+      "description": "A form on the home page posts a title (url-encoded field 'title') to POST /tasks, which saves it as a new open task and redirects back to /. Titles are trimmed first and must then be 1-200 characters (Unicode code points); a refused title re-renders the home page with the error, so the list never holds blank or runaway entries.",
+      "priority": "P1",
+      "tags": [
+        "tasks",
+        "ui"
+      ],
+      "status": "done",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "the person is on / in the browser",
+          "when": "they type a unique title 'Buy milk <timestamp>' in the title field and press Add",
+          "then": "the URL is / and the last [data-testid=\"task-row\"] contains that title with its checkbox not checked",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-2",
+          "given": "a form post whose title is '   ' (spaces only), or that has no title field",
+          "when": "POST /tasks",
+          "then": "the response is 400 HTML showing the add form and the text 'Title is required', and the task count is unchanged",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "a form post whose title is 201 'a' characters",
+          "when": "POST /tasks",
+          "then": "the response is 400 HTML showing the add form and the text 'Title must be 200 characters or fewer', and the task count is unchanged",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "a form post whose title is '  Buy milk  '",
+          "when": "POST /tasks",
+          "then": "the response is 303 with Location '/', the task count rises by exactly 1, and the new row has title 'Buy milk', done = false, and a created time within 5 seconds of the request",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-5",
+          "given": "a form post whose title is two spaces, 200 '😀' characters, then two spaces",
+          "when": "POST /tasks",
+          "then": "the response is 303, the task count rises by exactly 1, and the new row's title is exactly the 200 '😀' characters",
+          "verify": "integration"
+        }
+      ],
+      "design_ref": "roadmap/designs/F2-add-task-form.md",
+      "depends_on": [
+        "F1"
+      ],
+      "notes": "From .claude/sprint-zero-manifest.md (product definition, Core Features 2)"
+    },
+    {
+      "id": "F3",
+      "title": "Complete a task",
+      "description": "Each open task's checkbox sits in a small form that posts to POST /tasks/<id>/done when ticked (a one-line inline submit, no client framework); the server marks the task done and redirects to /, where its title shows struck through. A done task stays done: its checkbox is checked and disabled (no undo in the MVP).",
+      "priority": "P1",
+      "tags": [
+        "tasks",
+        "ui"
+      ],
+      "status": "done",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "two open tasks with unique titles A and B on / in the browser",
+          "when": "the person ticks A's checkbox and the page is reloaded",
+          "then": "the URL is /; A's [data-testid=\"task-title\"] has computed text-decoration-line 'line-through' and its checkbox is checked and disabled; B's title is not struck through and its checkbox is unchecked and enabled",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-2",
+          "given": "open tasks A and B",
+          "when": "POST /tasks/<A's id>/done",
+          "then": "the response is 303 with Location '/', A is done and B is still open",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "one open task and no task with id 999",
+          "when": "POST /tasks/999/done",
+          "then": "the response is 404 with the text 'Task not found' and every task row is identical before and after",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "one open task",
+          "when": "POST /tasks/abc/done",
+          "then": "the response is 404 with the text 'Task not found' and every task row is identical before and after",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-5",
+          "given": "a task that is already done",
+          "when": "POST /tasks/<id>/done again",
+          "then": "the response is 303 with Location '/' and the task is still done",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-6",
+          "given": "one done task and one open task",
+          "when": "GET /",
+          "then": "the done task's checkbox has the checked and disabled attributes; the open task's checkbox has neither",
+          "verify": "integration"
+        }
+      ],
+      "design_ref": "roadmap/designs/F3-complete-task.md",
+      "depends_on": [
+        "F1",
+        "F2"
+      ],
+      "notes": "From .claude/sprint-zero-manifest.md (product definition, Core Features 3)"
+    },
+    {
+      "id": "F4",
+      "title": "Keep tasks after a restart",
+      "description": "Tasks live in the SQLite file named by DATABASE_URL, which sits in the data/ folder that Docker Compose keeps on the host. Restarting the app, or recreating its container, keeps every task, its order and its done flag. If the database cannot be opened, startup fails loudly instead of running without storage.",
+      "priority": "P1",
+      "tags": [
+        "tasks",
+        "storage"
+      ],
+      "status": "done",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "an app on a temp DATABASE_URL file holding 'First' (open) then 'Second' (done), whose database connection is then closed",
+          "when": "a new app with a new connection is created on the same file and GET / runs",
+          "then": "exactly two [data-testid=\"task-row\"] elements appear in the order 'First', 'Second'; 'First' has an unchecked checkbox and 'Second' a checked, disabled one",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-2",
+          "given": "two uniquely named tasks added through the running app, the second marked done",
+          "when": "`docker compose up -d --force-recreate --wait app` runs",
+          "then": "the host file data/todo-app.db exists, and / lists both tasks in creation order with the first unchecked and the second checked and disabled",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-3",
+          "given": "DATABASE_URL is '<temp regular file>/todo.db' (its parent is a file, so it fails even as root)",
+          "when": "the server start command runs as a child process",
+          "then": "it exits with a non-zero code within 5 seconds and stderr contains 'Cannot open database at <temp regular file>/todo.db'",
+          "verify": "integration"
+        }
+      ],
+      "design_ref": null,
+      "depends_on": [
+        "F2",
+        "F3"
+      ],
+      "notes": "From .claude/sprint-zero-manifest.md (product definition, Core Features 4). Table creation moved to F1."
+    }
+  ]
+}

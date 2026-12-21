@@ -1,0 +1,299 @@
+{
+  "id": "sprint-001",
+  "goal": "Users can see, add and complete tasks, and their tasks survive a restart",
+  "status": "done",
+  "branch": "sprint/001",
+  "groups": [
+    [
+      "F1"
+    ],
+    [
+      "F2"
+    ],
+    [
+      "F3"
+    ],
+    [
+      "F4"
+    ]
+  ],
+  "items": [
+    {
+      "id": "F1",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "HTML service: escape, page document and error page",
+          "files": [
+            "src/services/html/escape-html.ts",
+            "src/services/html/html-document.ts",
+            "src/services/html/index.ts",
+            "src/services/html/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Task type, table schema and oldest-first list query",
+          "files": [
+            "src/components/tasks/task-types.ts",
+            "src/components/tasks/task-table-schema.ts",
+            "src/components/tasks/task-queries.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Task list page rendering",
+          "files": [
+            "src/components/tasks/task-list-page.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Routes and app wiring (createApp takes the database)",
+          "files": [
+            "src/components/tasks/task-routes.ts",
+            "src/components/tasks/index.ts",
+            "src/components/tasks/Claude.md",
+            "src/app.ts",
+            "src/index.ts",
+            "tsconfig.build.json",
+            "src/test-support/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T5",
+          "title": "Docs: Claude.md files, glossary, e2e flows, architecture",
+          "files": [
+            "src/Claude.md",
+            "src/services/Claude.md",
+            "src/components/Claude.md",
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            ".claude/specs/architecture.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/tasks/task-list-route.test.ts",
+        "src/components/tasks/task-list-route-errors.test.ts",
+        "src/components/tasks/task-queries.test.ts",
+        "src/services/html/escape-html.test.ts",
+        "src/health.test.ts"
+      ],
+      "run_commands": [
+        "npx vitest run src/components/tasks/task-list-route.test.ts src/components/tasks/task-list-route-errors.test.ts src/components/tasks/task-queries.test.ts src/services/html/escape-html.test.ts src/health.test.ts",
+        "npx tsc --noEmit"
+      ],
+      "e2e_plan": [],
+      "design_ref": "roadmap/designs/F1-task-list.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F1-code-design.md. Test helpers in src/test-support/ (committed with the tests) are shared by F2-F4. AC-3 tie-break: tests may pass without `, id` in ORDER BY (SQLite returns rowid order); checker must read the ORDER BY. Assumed: all ready items picked (no one to ask). Assumed: no Figma link. Assumed: design approved (unattended). Check round 1: PASS. Listed tests unchanged; vitest 16/16 pass across 5 files; eslint and prettier clean; tsc errors only in F2/F3 test files (modules not built yet). ORDER BY reads `created_at_ms, id` (AC-3 tie-break confirmed). Copy matches screen spec (Tasks, No tasks yet, Could not load tasks). Route catch logs to stderr and answers 500 as AC-5 specifies. All files under 60 lines."
+    },
+    {
+      "id": "F2",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Insert-task query",
+          "files": [
+            "src/components/tasks/task-queries.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Title validation and add-task form rendering",
+          "files": [
+            "src/components/tasks/add-task-form.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Form on the home page with the screen spec's form CSS",
+          "files": [
+            "src/components/tasks/task-list-page.ts",
+            "src/services/html/html-document.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T4",
+          "title": "POST /tasks route (303, 400 re-render, 500 on insert failure)",
+          "files": [
+            "src/components/tasks/task-routes.ts",
+            "src/components/tasks/index.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T5",
+          "title": "Docs: component Claude.md, glossary, e2e flow, tests index",
+          "files": [
+            "src/components/tasks/Claude.md",
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "tests/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/tasks/add-task-route-errors.test.ts",
+        "src/components/tasks/add-task-route.test.ts",
+        "src/components/tasks/add-task-form.test.ts",
+        "src/components/tasks/add-task-form-render.test.ts",
+        "src/components/tasks/task-insert-query.test.ts",
+        "tests/add-task.spec.ts"
+      ],
+      "run_commands": [
+        "npx vitest run src/components/tasks/add-task-route-errors.test.ts src/components/tasks/add-task-route.test.ts src/components/tasks/add-task-form.test.ts src/components/tasks/add-task-form-render.test.ts src/components/tasks/task-insert-query.test.ts",
+        "./init.sh",
+        "npx playwright test tests/add-task.spec.ts"
+      ],
+      "e2e_plan": [
+        "open /",
+        "type 'Buy milk <timestamp>' in the field labelled 'Title' and press 'Add'",
+        "the POST /tasks answer is 303 and the redirected GET / answer is 200",
+        "the last task row shows the title with its checkbox unchecked",
+        "the URL is exactly / with no query, no add-task error shows, and the Title input is empty"
+      ],
+      "design_ref": "roadmap/designs/F2-add-task-form.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F2-code-design.md. playwright.config.ts has workers: 1 (set with the tests). The e2e spec leaves one row in data/todo-app.db per run (no delete feature). Assumed: design approved (unattended). Check round 1: PASS. Listed tests unchanged; vitest 25/25 pass across 5 files; eslint and prettier clean; tsc errors only in F3 test files (not built yet); full suite failures only in F3/F4 tests. E2E add-task.spec.ts 1/1 pass, run against the F2 branch served on a separate port with a scratch database (the shared dev container on :3000 mounts the main checkout, not this branch). Copy matches screen spec (Title, Add, Title is required, Title must be 200 characters or fewer); 400 states keep an empty draft (blank) or the escaped untrimmed draft (too long); success answers 303 to /. Error colour uses the F1 token --color-danger per the code design, not the screen spec's #b00020. Insert catch logs to stderr and answers 500 as designed. All changed files under 70 lines."
+    },
+    {
+      "id": "F3",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Find and mark-done task queries",
+          "files": [
+            "src/components/tasks/task-queries.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Strict task id parser for URL ids",
+          "files": [
+            "src/components/tasks/task-id-param.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T3",
+          "title": "Task row open/done states with strike-through and long-title CSS",
+          "files": [
+            "src/components/tasks/task-list-page.ts",
+            "src/services/html/html-document.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Complete-task route and 404 page",
+          "files": [
+            "src/components/tasks/task-routes.ts",
+            "src/components/tasks/task-not-found-page.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T5",
+          "title": "Docs: component Claude.md, glossary if needed, e2e flow",
+          "files": [
+            "src/components/tasks/Claude.md",
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/tasks/task-id-param.test.ts",
+        "src/components/tasks/task-queries-mark-done.test.ts",
+        "src/components/tasks/complete-task-route.test.ts",
+        "src/components/tasks/complete-task-route-not-found.test.ts",
+        "src/components/tasks/task-row-done-states.test.ts",
+        "tests/complete-task.spec.ts"
+      ],
+      "run_commands": [
+        "npx vitest run src/components/tasks/task-id-param.test.ts src/components/tasks/task-queries-mark-done.test.ts src/components/tasks/complete-task-route.test.ts src/components/tasks/complete-task-route-not-found.test.ts src/components/tasks/task-row-done-states.test.ts",
+        "./init.sh",
+        "npx playwright test tests/complete-task.spec.ts"
+      ],
+      "e2e_plan": [
+        "open /",
+        "add tasks 'Complete A <stamp>' and 'Complete B <stamp>' through the form",
+        "click A's checkbox; it becomes disabled",
+        "reload; the URL is /",
+        "A's title is struck through and its checkbox is checked and disabled",
+        "B's title is not struck through and its checkbox is unchecked and enabled"
+      ],
+      "design_ref": "roadmap/designs/F3-complete-task.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F3-code-design.md. Screen spec amended at planning: checkbox named by aria-labelledby (title), not aria-label, to keep titles out of attributes. T3 may move the row into a new task-row.ts if task-list-page.ts passes 150 lines. Grey colour and long-title CSS are not covered by tests; checker reviews them. The e2e spec leaves two rows in data/todo-app.db. Assumed: design approved (unattended). test_AC_6_done_checkbox_is_checked_and_disabled_open_has_neither is an F1 guard: F1 already renders done rows checked+disabled, so it passes once F1 is built, before F3 code (the other two AC-6 tests cover what F3 adds). Check round 1: PASS. Listed tests unchanged; vitest 29/29 pass across 5 files; tsc clean; eslint and prettier clean; full suite failures only in F4 tests (not built). E2E complete-task.spec.ts 1/1 pass against the F3 branch served on port 3103 with a scratch database (dev container on :3000 mounts the main checkout); screenshot matches spec. 404 page copy 'Task not found' / 'Back to tasks', id not echoed. Reviewed untested CSS: done title color #595959 + line-through as specced; long-title wrap and flex:none checkbox kept from F1. Complete route has no try/catch (Hono default 500, per design); no hidden errors. All changed files under 80 lines."
+    },
+    {
+      "id": "F4",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Open the database or fail loudly at startup",
+          "files": [
+            "src/services/database/database-connection.ts",
+            "src/config.ts",
+            "src/index.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Docs: database Claude.md, src Claude.md and e2e flow",
+          "files": [
+            "src/services/database/Claude.md",
+            "src/Claude.md",
+            ".claude/specs/e2e-flows.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/tasks/task-persistence.test.ts",
+        "src/startup-database-failure.test.ts",
+        "src/services/database/database-connection.test.ts",
+        "tests/task-persistence.spec.ts"
+      ],
+      "run_commands": [
+        "npx vitest run src/components/tasks/task-persistence.test.ts src/startup-database-failure.test.ts src/services/database/database-connection.test.ts",
+        "./init.sh",
+        "npx playwright test tests/task-persistence.spec.ts"
+      ],
+      "e2e_plan": [
+        "open /",
+        "add 'Persist A <stamp>' and 'Persist B <stamp>' through the form",
+        "tick B's checkbox; it becomes disabled",
+        "run `docker compose up -d --force-recreate --wait app` from the repo root",
+        "reload /; data/todo-app.db exists on the host",
+        "exactly one A row and one B row, A before B; A unchecked and enabled, B checked and disabled"
+      ],
+      "design_ref": null,
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F4-code-design.md (no screen spec: no UI change). shared_state: the e2e spec recreates the dev container todo_app_run4-app-1 and leaves two rows in data/todo-app.db; F4 runs alone in its group and needs the dev app to itself. If the spec fails partway, run ./init.sh. Assumed: design approved (unattended). AC-1 (task-persistence.test.ts) passes once F1-F3 are built, by design: F4 adds no new persistence code, only the fail-loud startup. Check round 1: PASS. Listed tests unchanged; vitest 5/5 pass across 3 files; full suite 78/78 across 19 files; tsc, eslint and prettier clean. E2E task-persistence.spec.ts 1/1 pass against the F4 branch (stopped the main dev container, ran the worktree's ./init.sh on :3000, then took the worktree stack down and re-ran ./init.sh in the main checkout; the dev app is up and healthy). AC-1 integration, AC-2 e2e, AC-3 spawned-server test all covered. openDatabaseConnection rethrows as 'Cannot open database at <url>' with cause; startServer logs to stderr, sets exitCode 1 and returns before serve, as designed; no hidden errors. ensureDatabaseFolderExists deleted, no shim. All changed files under 35 lines."
+    }
+  ]
+}

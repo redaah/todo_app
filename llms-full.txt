@@ -1,0 +1,87 @@
+# Todo App — Full Overview
+
+## Product
+A small web page where one person keeps a list of things to do. They see open and
+finished tasks, add a task with a title, and tick a task off when done. Tasks are
+stored in a SQLite file and survive a restart. Single user, no sign-in, runs locally.
+
+MVP features:
+1. See the task list (oldest first, or "none yet")
+2. Add a task (empty titles refused)
+3. Complete a task (checkbox; done tasks struck through)
+4. Keep tasks after a restart (database file)
+
+All four are built (sprint-001).
+
+Entity: Task — title, done flag, created time.
+Rules: title is 1–200 characters (Unicode code points) after trimming; a done task stays
+done; oldest first, ties by lower id; open and done tasks share one list.
+
+## Stack
+- TypeScript, Node >=22.13 <23 (package.json engines), Hono + @hono/node-server, port 3000
+- SQLite via node:sqlite, plain SQL, no ORM; file from DATABASE_URL
+- Server-rendered HTML, plain form posts, plain CSS
+- vitest (unit + integration), Playwright (e2e), ESLint, Prettier, tsc
+- Docker Compose dev environment with hot reload (tsx watch)
+
+## Folders
+- src/index.ts — starts the server (loadConfig, open database, serve on 0.0.0.0); if the
+  database cannot open it prints the reason to stderr and exits 1
+- src/app.ts — createApp(database): creates the tasks table if missing, GET /health, task routes
+- src/config.ts — loadConfig(): validates APP_ENV, APP_PORT, DATABASE_URL
+- src/services/database/ — openDatabaseConnection(): makes the parent folder, opens the
+  file, checks it is SQLite; throws "Cannot open database at <url>" with the cause
+- src/services/html/ — escapeHtml, renderHtmlDocument (page shell), renderErrorPage
+- src/components/tasks/ — Task component: table schema, SQL, list page, add-task form,
+  routes GET /, POST /tasks, POST /tasks/:id/done
+- src/test-support/ — vitest helpers (temp databases, HTML readers); not built
+- tests/ — Playwright e2e (health, add-task, complete-task, task-persistence, seed);
+  run one at a time (workers: 1) against the shared dev app
+- specs/ — Playwright test plans (planner agent)
+- data/ — SQLite file, git-ignored
+- roadmap/ — backlog.json, sprints/, progress.md, designs/
+- .claude/specs/ — repo rules; .claude/adrs/ — design decisions;
+  .claude/agents/ — Playwright test agents
+
+## Flows
+- Health check: GET /health → {"status":"ok"}
+  Integration: src/health.test.ts · E2E: tests/health.spec.ts
+- See the task list: GET / → home page; read failure → 500 "Could not load tasks"
+  Integration: task-list-route.test.ts, task-list-route-errors.test.ts · E2E: none of its own
+- Add a task: POST /tasks (form field title). Body over 64 KiB → 413. Blank, missing or
+  unreadable → 400 "Title is required"; over 200 → 400 with the text kept; saved → 303 to /;
+  insert failure → 500 "Could not save task"
+  Integration: add-task-route.test.ts, add-task-route-errors.test.ts · E2E: tests/add-task.spec.ts
+- Complete a task: POST /tasks/:id/done (checkbox auto-submits). Bad or unknown id → 404
+  "Task not found"; open or already done → 303 to /
+  Integration: complete-task-route*.test.ts, task-row-done-states.test.ts · E2E: tests/complete-task.spec.ts
+- Keep tasks after a restart: tasks live in the DATABASE_URL file
+  Integration: task-persistence.test.ts, startup-database-failure.test.ts · E2E: tests/task-persistence.spec.ts
+Full code paths: .claude/specs/e2e-flows.md
+
+## Commands
+- Start: ./init.sh (docker compose up --wait, then curl /health)
+- Install: npm ci
+- Test: npx vitest run
+- Lint: npx eslint .
+- Types: npx tsc --noEmit
+- Format: npx prettier --check .
+- E2E: npx playwright test (after ./init.sh)
+
+## Spec summaries
+- glossary.md: product words to code; Task and Add-task form entries with their invariants
+- architecture.md: entry → components → services → outside world; services/database opens
+  the one connection, each component owns its SQL; createApp takes the connection
+- folder-structure.md: src/services, src/components, tests/, specs/; Claude.md per folder
+- code-guidelines.md: files ≤150 lines, small functions, TS tooling (strict, no any)
+- code-locality.md: group by feature, max 3 levels, index.ts re-exports
+- type-safety.md: typed signatures, no any, literal unions
+- naming-conventions.md: kebab-case files, camelCase functions, verb + context + target
+- design-by-contract.md: validate at boundaries, AppError shape
+- testing-guidelines.md: unit / integration (in-process) / e2e (real HTTP); tests are fixed once written
+- planning-guidelines.md: acceptance criteria, browser checks, parallel streams
+- development-guidelines.md: write → check → fix loop, cleanup
+- documentation-guidelines.md: Claude.md rules
+- e2e-flows.md: flow map with code index and tests
+- context-exclusions.md: paths agents skip (node_modules, data, lockfile)
+- worktree-hygiene.md: one worktree per item; remove merged ones

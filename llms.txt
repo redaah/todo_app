@@ -1,0 +1,33 @@
+# Todo App
+
+> Single-user, server-rendered to-do list. TypeScript, Hono, SQLite (node:sqlite), Docker.
+
+## Start here
+- [.claude/CLAUDE.md](.claude/CLAUDE.md): agent onboarding, stack, commands, how to verify
+- [llms-full.txt](llms-full.txt): condensed full overview
+- [README.md](README.md): what it is, how to start and test
+- [docs/](docs/): public demo page (GitHub Pages), separate from the app
+
+## Rules
+- [.claude/specs/glossary.md](.claude/specs/glossary.md): domain terms to code
+- [.claude/specs/architecture.md](.claude/specs/architecture.md): services vs components, stack notes
+- [.claude/specs/e2e-flows.md](.claude/specs/e2e-flows.md): flows, code paths, tests
+- [.claude/specs/Claude.md](.claude/specs/Claude.md): index of all specs
+- [.claude/adrs/Claude.md](.claude/adrs/Claude.md): design decisions and why
+
+## Code
+- [src/app.ts](src/app.ts): createApp(database): Hono app, /health, task routes
+- [src/index.ts](src/index.ts): server start (fails with exit 1 if the database cannot open)
+- [src/config.ts](src/config.ts): environment config
+- [src/components/tasks/](src/components/tasks/): tasks: list page, add form, mark done, SQL
+- [src/services/database/](src/services/database/): SQLite connection
+- [src/services/html/](src/services/html/): HTML escaping, page shell, error page
+
+## Tests
+- [tests/](tests/): Playwright e2e specs (need ./init.sh first)
+- [src/test-support/](src/test-support/): helpers for vitest tests (temp databases, HTML readers)
+
+## Work
+- [roadmap/backlog.json](roadmap/backlog.json): backlog
+- [roadmap/progress.md](roadmap/progress.md): progress log
+- [roadmap/designs/](roadmap/designs/): code designs and screen specs per item
