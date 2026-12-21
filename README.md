@@ -4,7 +4,7 @@ A small web page where one person keeps a list of things to do: see open and fin
 tasks, add a task, tick it off when done. Tasks are saved in a SQLite file, so they
 survive a restart. No account or sign-in.
 
-**Demo:** https://redaah.github.io/todo_app/ (a browser-only copy; the real app needs the
+**Demo:** https://todo.vaqcorp.com/ (a browser-only copy; the real app needs the
 server below).
 
 ## Stack
