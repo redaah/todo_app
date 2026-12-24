@@ -4,7 +4,8 @@ specs/
 roadmap/
 package-lock.json
 data/
-docs/index.html
+docs/sw.js
+docs/demo/index.html
 test-results/
 playwright-report/
 coverage/

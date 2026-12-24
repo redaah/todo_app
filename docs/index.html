@@ -1,509 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Todo app build</title>
-<meta name="description" content="A product page for an AI dev kit that turns a one-page product brief into a tested app. Try the working todo app it built, see the results of the build, and read or copy the exact brief and requests that started it.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
-  --page:light-dark(#f7f7f2,#111418);--ink:light-dark(#111418,#f7f7f2);--soft:light-dark(#5d6673,#aab2bd);
-  --line:light-dark(#e3e3dc,#2c333c);--panel:light-dark(#ffffff,#1a1f26);
-  --lime:#c6ff3d;--mark:light-dark(#3f6b00,#c6ff3d);--night:light-dark(#111418,#0a0c0f)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
-h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(36px,4.4vw,52px)}
-h2{font-size:clamp(30px,3.6vw,44px)}
-h3{font-size:18px;font-weight:600;line-height:1.35;margin:0}
-p{margin:0}
-em{font-style:normal;color:light-dark(#111418,#c6ff3d);background:linear-gradient(transparent 58%,light-dark(#c6ff3d,transparent) 58%,light-dark(#c6ff3d,transparent) 92%,transparent 92%)}
-.top{border-bottom:1px solid var(--line)}
-.logo{display:inline-flex;align-items:center;gap:10px;min-height:64px;font-weight:700;letter-spacing:.08em;color:var(--ink);text-decoration:none}
-.logo i{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px light-dark(rgba(63,107,0,.18),rgba(198,255,61,.25))}
-code,pre,.cmd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
-:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
-
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
-.say{padding:clamp(40px,5.5vw,84px) clamp(28px,4vw,64px) clamp(40px,5vw,72px) max(clamp(18px,4vw,48px),calc((100vw - 1240px)/2 + 48px));display:flex;flex-direction:column;gap:22px}
-.say>p{font-size:20px;line-height:1.5;color:var(--soft);max-width:34ch}
-.ask{margin-top:auto;padding-top:22px;border-top:1px solid var(--ink);display:grid;gap:12px}
-.ask blockquote{margin:0;font:500 20px/1.5 "Space Grotesk",system-ui,sans-serif}
-.ask p{color:var(--soft);font-size:16px}
-.cmd{font-size:15px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-wrap:anywhere}
-.ask a{color:var(--mark);font-weight:600;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}
-.use{padding:clamp(28px,5.5vw,84px) max(clamp(18px,4vw,48px),calc((100vw - 1240px)/2 + 48px)) clamp(28px,4vw,56px) clamp(18px,4vw,56px);display:flex;flex-direction:column;gap:22px}
-.window{background:#fff;display:flex;flex-direction:column;border:2px solid #111418;border-radius:14px;overflow:hidden;box-shadow:8px 8px 0 var(--lime)}
-.bar{background:#f7f7f2;color:#5d6673;border-bottom:1px solid #e3e3dc;font-family:"JetBrains Mono",monospace;font-size:14px;padding:10px 16px}
-.screen{height:330px;overflow:auto;padding:18px;color-scheme:light}
-/* The app's own look, using the styles it was built with */
-.app{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2937;max-width:560px;margin:0 auto}
-.app h1{font:700 24px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;margin:0 0 16px}
-.app form{margin:0 0 16px}
-.app .row{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
-.app input[type=text]{font:inherit;color:#1f2937;background:#fff;border:1px solid #767676;padding:4px 8px;min-width:0;max-width:100%}
-.app button{font:inherit;padding:4px 12px;color:#1f2937;background:#efefef;border:1px solid #767676;border-radius:3px;cursor:pointer}
-.app .err{color:#b91c1c;margin:8px 0 0}
-.app ul{list-style:none;margin:0;padding:0}
-.app li{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #e5e7eb}
-.app li input{width:18px;height:18px;margin:3px 0 0;flex:none}
-.app li span{flex:1;min-width:0;overflow-wrap:anywhere}
-.app .done{text-decoration-line:line-through;color:#595959}
-.app .none{color:#6b7280}
-
-
-.tries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.tries button{font:500 16px/1.3 "Space Grotesk",system-ui,sans-serif;text-align:left;min-height:50px;padding:10px 16px;border:1px solid var(--ink);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer}
-.tries button:hover:enabled{background:var(--lime);border-color:var(--lime);color:#111418}
-.tries button:disabled{opacity:.7;cursor:default}
-.happened{min-height:86px}
-.happened h3{font:700 22px/1.3 "Space Grotesk",system-ui,sans-serif;margin-bottom:4px}
-.note{color:var(--soft);font-size:14px;line-height:1.5;margin-top:auto}
-
-.proof{border-bottom:1px solid var(--line);padding:clamp(40px,5vw,72px) 0}
-.proof .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
-.proof .wrap>div{border-top:4px solid var(--lime);padding-top:16px;color:var(--soft);font-size:16px}
-.proof b{display:block;font:700 clamp(40px,5vw,66px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);margin-bottom:12px;white-space:nowrap}
-
-section{padding:clamp(56px,7.5vw,112px) 0 0}
-.lead{color:var(--soft);font-size:19px;line-height:1.55;max-width:58ch;margin-top:18px}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:32px clamp(32px,6vw,88px);align-items:start}
-.split h2{position:sticky;top:40px}
-.gains>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:8px 32px;padding:26px 0;border-top:1px solid var(--line)}
-.gains>div:first-child{border-top-color:var(--ink)}
-.gains>div:last-child{border-bottom:1px solid var(--line)}
-.gains h3{font-size:19px}
-.gains p{color:var(--soft)}
-
-.prompt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:44px;align-items:start}
-.paper{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px 24px}
-.ptop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-.copy{font:600 16px/1 "Space Grotesk",system-ui,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:10px;color:var(--ink);background:transparent;cursor:pointer}
-.copy:hover:enabled{background:var(--ink);color:var(--page)}
-pre{margin:0;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.long{max-height:950px;overflow:auto}
-.reqs{list-style:none;margin:0;padding:0}
-.reqs li{padding:18px 0;border-top:1px solid var(--line)}
-.reqs li:first-child{border-top-color:var(--ink)}
-.reqs li:last-child{border-bottom:1px solid var(--line)}
-.reqs code{display:block;font-weight:500;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.reqs p{color:var(--soft);margin-top:6px;font-size:16px}
-.small{font-size:15px;color:var(--soft);margin-top:18px}
-
-.call{margin-top:clamp(56px,7.5vw,112px);background:var(--night);color:#fff;padding:clamp(48px,6.5vw,96px) 0}
-.call .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(32px,6vw,88px)}
-.call h2 em{color:var(--lime);background:none}
-.call p{margin-top:18px;font-size:19px;color:#c3c9d1;max-width:44ch}
-.call ul{list-style:none;margin:16px 0 0;padding:0;color:#c3c9d1}
-.call li{padding:14px 0;border-top:1px solid #39414b}
-
-@media (max-width:900px){
-  .hero,.split,.prompt,.call .wrap{grid-template-columns:minmax(0,1fr)}
-  .say{padding-right:clamp(18px,4vw,48px);padding-bottom:32px}
-  .say>p{max-width:none}
-  .split h2{position:static}
-  .proof .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .screen{height:300px}
-}
-@media (max-width:560px){.gains>div{grid-template-columns:minmax(0,1fr)}}
-</style>
-</head>
-<body>
-<div class="top"><div class="wrap"><a class="logo" href="https://vaqcorp.com" target="_blank" rel="noopener"><i></i>VAQCORP</a></div></div>
-<header class="hero">
-<div class="say">
-<h1>Describe the app.<br>The kit builds it and <em>checks it</em>.</h1>
-      <p>A one-page brief went in. This todo app came out, tested and reviewed. Go ahead and use it.</p>
-<div class="ask">
-        <h3>What went in</h3>
-        <blockquote>“A small web page where one person keeps a list of things to do. They open the page, see their open and finished tasks, type a new task and add it, and tick a task off when it is done.”</blockquote>
-        <p>That is from the brief. The first request handed it to the kit:</p>
-        <div class="cmd">/sprint-zero --from product-definition.md tech-stack-config.md</div>
-        <a href="#prompt">Read the whole prompt</a>
-      </div>
-</div>
-<div class="use">
-<div class="window">
-        <div class="bar">localhost:3000</div>
-        <div class="screen" id="screen">
-          <div class="app" id="app">
-            <h1>Tasks</h1>
-            <form id="add-form" novalidate>
-              <div class="row">
-                <label for="task-title">Title</label>
-                <input id="task-title" name="title" type="text" autocomplete="off">
-                <button type="submit">Add</button>
-              </div>
-              <p class="err" id="task-error" role="alert" hidden></p>
-            </form>
-            <div id="task-list"></div>
-          </div>
-          <div class="app" id="restarting" hidden><p class="none">The app is restarting…</p></div>
-        </div>
-      </div>
-<div class="tries">
-        <button type="button" id="try-blank">Add a blank task</button>
-        <button type="button" id="try-long">Add a 201-character task</button>
-        <button type="button" id="try-html">Paste in some HTML</button>
-        <button type="button" id="try-restart">Restart the app</button>
-      </div>
-      <div class="happened" aria-live="polite">
-        <h3 id="log-title">Try to break it</h3>
-        <p id="log-text">The awkward cases were settled in the plan, before anything was built.</p>
-      </div>
-<p class="note">This demo is a re-creation that runs in your browser, with the app’s screens, wording and rules. The real app runs on your own machine and saves tasks to a file.</p>
-</div>
-</header>
-
-<main>
-<div class="proof">
-  <div class="wrap">
-    <div><b>17 min</b>to build all four features, with nobody at the keyboard</div>
-    <div><b>4 of 4</b>features passed their first independent check</div>
-    <div><b>86</b>automated tests passing at the end, 5 of them in a real browser</div>
-    <div><b>6 of 6</b>review findings fixed before the branch was called ready</div>
-  </div>
-</div>
-
-<section>
-  <div class="wrap split">
-    <h2>AI writes code fast. The kit makes sure it is the right code.</h2>
-    <div class="gains">
-      <div>
-        <h3>You agree on “done” before work starts</h3>
-        <p>Your brief becomes a list of features with clear pass-or-fail rules. “A blank task is refused, and the list does not change” was settled before the build began.</p>
-      </div>
-      <div>
-        <h3>Weak plans get sent back</h3>
-        <p>On this app, two of the four features were stopped at planning because some of their tests proved nothing. They were fixed and approved on the second look, before any of the four features was built.</p>
-      </div>
-      <div>
-        <h3>The builder never marks its own work</h3>
-        <p>One AI agent builds a feature and another grades it. Failures go back for up to three rounds of fixes. After that, the feature is set aside for you.</p>
-      </div>
-      <div>
-        <h3>Problems surface before you merge</h3>
-        <p>The final review found that the app would accept a request of any size, and that pointing it at the wrong kind of file gave a confusing error. Both were fixed and tested.</p>
-      </div>
-      <div>
-        <h3>You can walk away</h3>
-        <p>You make the decisions during planning and approve the build once. If it is interrupted, run it again and finished features are skipped.</p>
-      </div>
-      <div>
-        <h3>You keep the final say</h3>
-        <p>The kit never merges. You get a reviewed branch, updated docs, a plain-language list of what changed and a pull request to approve.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="prompt">
-  <div class="wrap">
-    <h2>The prompt that started it</h2>
-    <p class="lead">One brief and five short requests. Copy them, swap in your own product and you have a starting point.</p>
-    <div class="prompt">
-      <div>
-        <div class="paper">
-          <div class="ptop"><h3>The product brief</h3><button class="copy" type="button" id="copy-brief" data-from="brief">Copy brief</button></div>
-          <pre id="brief" class="long" tabindex="0"># Product Definition — Todo App
-
-## Product Identity
-
-**Name:** Todo App
-**Type:** web_app
-**Domain:** other: personal productivity
-**Description:** A small web page where one person keeps a list of things to do. They open
-the page, see their open and finished tasks, type a new task and add it, and tick a task
-off when it is done. The list is saved on the server, so it is still there after the app
-restarts.
-**Target Users:** One person running the app on their own machine who wants a plain,
-fast to-do list without an account or sign-in.
-
-## Core Features (MVP)
-
-1. **See the task list:** the home page lists every task, oldest first, or says there are none yet.
-   - Entities: Task
-2. **Add a task:** a form on the home page adds a task with a title; empty titles are refused.
-   - Entities: Task
-3. **Complete a task:** a checkbox on each task marks it done; done tasks show struck through.
-   - Entities: Task
-4. **Keep tasks after a restart:** tasks are stored in a database file that survives a restart.
-   - Entities: Task
-
-## Domain Model
-
-### Entities
-
-| Entity | Description | Relationships |
-|--------|-------------|---------------|
-| Task | One thing to do: title, done flag, created time | none |
-
-### Business Rules
-
-- A task title is 1–200 characters after trimming spaces.
-- A done task stays done (no undo in the MVP).
-- Tasks are listed oldest first.
-
-## Integrations
-
-| Integration | Purpose | Required for MVP? |
-|-------------|---------|-------------------|
-| none | — | no |
-
-## Deployment
-
-**Target:** local
-**Scale:** prototype
-**Region:** n/a
-
-## Constraints
-
-- Server-rendered HTML pages and plain form posts; no client-side framework.
-- No sign-in: single user.
-
-## Notes
-
-None.</pre>
-        </div>
-      </div>
-      <div>
-        <div class="ptop"><h3>The five requests</h3><button class="copy" type="button" id="copy-reqs">Copy requests</button></div>
-        <ol class="reqs">
-          <li><code>/sprint-zero --from product-definition.md tech-stack-config.md</code><p>Sets up the project and gets an empty app running. 7 minutes.</p></li>
-          <li><code>add the features from product-definition to the backlog and refine them until they're ready</code><p>Turns the brief into four features with rules. 11 minutes.</p></li>
-          <li><code>plan a sprint with all ready backlog items</code><p>Designs the screens, writes the tests and checks the plan. We have no reliable time for this step.</p></li>
-          <li><code>/autopilot</code><p>Builds and checks every feature unattended. 17 minutes.</p></li>
-          <li><code>/deploy</code><p>Reviews, fixes, retests and prepares the pull request. 12 minutes.</p></li>
-        </ol>
-        <p class="small">In this trial, an assistant passed these requests on with extra test rules, such as “do not push” and “nobody can answer questions, so take the recommended option”.</p>
-        <div class="paper" style="margin-top:28px">
-          <div class="ptop"><h3>The tool choices</h3><button class="copy" type="button" id="copy-stack" data-from="stack">Copy choices</button></div>
-          <pre id="stack" class="long" style="max-height:260px" tabindex="0"># Technology Stack Configuration
-
-## Backend
-
-**Language:** typescript
-**Version:** 22
-**Framework:** hono (with @hono/node-server)
-**App port:** 3000
-
-## Database
-
-**Primary:** sqlite
-**Version:** 3
-**Driver:** node:sqlite
-**ORM/Query Builder:** none (plain SQL)
-**Cache:** none
-
-## Frontend (if web app)
-
-**Framework:** none (server-rendered HTML)
-**Build Tool:** none
-**CSS:** plain
-
-## API
-
-**Style:** rest
-**Documentation:** none
-
-## Authentication
-
-**Method:** none
-**Provider:** none
-
-## Dev Tools
-
-**Formatter:** prettier
-**Linter:** eslint
-**Test Runner:** vitest
-**Type Checker:** tsc
-
-## Infrastructure
-
-**Container:** docker
-**CI/CD:** none
-**Hosting:** self-hosted
-**Monitoring:** none
-
-## MCP Servers
-
-- [x] Playwright (browser tests; its test agents write and repair e2e tests)
-- [ ] PostgreSQL (database inspection)
-
-## Notes
-
-The database file path comes from the DATABASE_URL environment variable.</pre>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="call">
-  <div class="wrap">
-    <div>
-      <h2>Start with <em>one page</em></h2>
-      <p>Say who the product is for, list the few things it must do, and note any firm rules. If you leave something out, the kit asks.</p>
-    </div>
-    <div>
-      <h3>What this demo proves, and what it doesn’t</h3>
-      <ul>
-        <li>It is one small new app, built on 18 December 2026 after earlier trial runs were used to correct the kit.</li>
-        <li>Adding features to an existing app has not been tried yet.</li>
-        <li>The pull request was drafted but not opened, because this was a trial.</li>
-      </ul>
-    </div>
-  </div>
-</div>
-</main>
-
-<script>
-{
-  const $ = (id) => document.getElementById(id)
-  let state = { nextId: 4, tasks: [
-    { id: 1, title: 'Write the shopping list', done: true },
-    { id: 2, title: 'Call Bob', done: false },
-    { id: 3, title: 'Book the dentist', done: false },
-  ] }
-  let restartTimer = null
-
-  const report = (title, text) => {
-    $('log-title').textContent = title
-    $('log-text').textContent = text
-  }
-
-  const renderTasks = () => {
-    const box = $('task-list')
-    box.replaceChildren()
-    if (!state.tasks.length) {
-      const none = document.createElement('p')
-      none.className = 'none'
-      none.textContent = 'No tasks yet'
-      box.append(none)
-      return
-    }
-    const list = document.createElement('ul')
-    for (const task of state.tasks) {
-      const row = document.createElement('li')
-      const tick = document.createElement('input')
-      const title = document.createElement('span')
-      title.id = `task-title-${task.id}`
-      title.textContent = task.title
-      tick.type = 'checkbox'
-      tick.id = `task-tick-${task.id}`
-      tick.setAttribute('aria-labelledby', title.id)
-      if (task.done) {
-        tick.checked = true
-        tick.disabled = true
-        title.className = 'done'
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tasks</title>
+    <meta
+      name="description"
+      content="A small todo list: add tasks and tick them off. It runs in your browser and keeps your tasks on this device."
+    />
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #1f2937;
+        background: #fff;
       }
-      tick.addEventListener('change', () => completeTask(task))
-      row.append(tick, title)
-      list.append(row)
-    }
-    box.append(list)
-  }
-
-  const showError = (message, draft) => {
-    const input = $('task-title')
-    $('task-error').textContent = message
-    $('task-error').hidden = !message
-    input.value = draft
-    if (message) {
-      input.setAttribute('aria-invalid', 'true')
-      input.setAttribute('aria-describedby', 'task-error')
-    } else {
-      input.removeAttribute('aria-invalid')
-      input.removeAttribute('aria-describedby')
-    }
-  }
-
-  const addTask = (raw) => {
-    const title = raw.trim()
-    if (title === '') {
-      showError('Title is required', '')
-      $('screen').scrollTop = 0
-      report('Refused: nothing to add', 'The app explains why and leaves the list alone. That rule was in the plan.')
-      return
-    }
-    if ([...title].length > 200) {
-      showError('Title must be 200 characters or fewer', raw)
-      $('screen').scrollTop = 0
-      report('Refused: too long', 'What you typed stays in the box, so you can shorten it and try again.')
-      return
-    }
-    state.tasks.push({ id: state.nextId++, title, done: false })
-    showError('', '')
-    renderTasks()
-    $('screen').scrollTop = $('screen').scrollHeight
-    if (/<[^>]+>/.test(title)) {
-      report('Added as plain text', 'Pasted code is shown as typed and never runs.')
-    } else {
-      report('Added to the end', 'Your task is saved and the box is ready for the next one.')
-    }
-  }
-
-  const completeTask = (task) => {
-    task.done = true
-    renderTasks()
-    report('Marked as done', 'It stays done. The brief left undo out of the first version, so the kit did not add it.')
-  }
-
-  const restartApp = () => {
-    clearTimeout(restartTimer)
-    $('app').hidden = true
-    $('restarting').hidden = false
-    $('try-restart').disabled = true
-    report('Restarting', 'Tasks are saved in a file, outside the running app.')
-    restartTimer = setTimeout(() => {
-      $('app').hidden = false
-      $('restarting').hidden = true
-      $('try-restart').disabled = false
-      showError('', '')
-      renderTasks()
-      const done = state.tasks.filter((task) => task.done).length
-      report('Everything is still there', `${state.tasks.length} tasks kept, ${done} of them done.`)
-    }, 1100)
-  }
-
-  $('add-form').addEventListener('submit', (event) => {
-    event.preventDefault()
-    addTask($('task-title').value)
-  })
-  const whenRunning = (action) => () => { if (!$('app').hidden) action() }
-  $('try-blank').addEventListener('click', whenRunning(() => addTask('   ')))
-  $('try-long').addEventListener('click', whenRunning(() => addTask('a'.repeat(201))))
-  $('try-html').addEventListener('click', whenRunning(() => addTask('<b>Buy milk</b>')))
-  $('try-restart').addEventListener('click', whenRunning(restartApp))
-
-  const copyText = async (button, text) => {
-    const label = button.textContent
-    try {
-      await navigator.clipboard.writeText(text)
-      button.textContent = 'Copied'
-    } catch {
-      button.textContent = 'Select the text to copy'
-    }
-    button.disabled = true
-    setTimeout(() => { button.textContent = label; button.disabled = false }, 1600)
-  }
-  for (const button of document.querySelectorAll('[data-from]')) {
-    button.addEventListener('click', () => copyText(button, $(button.dataset.from).textContent))
-  }
-  $('copy-reqs').addEventListener('click', (event) => {
-    const requests = [...document.querySelectorAll('.reqs code')].map((code) => code.textContent)
-    copyText(event.currentTarget, requests.join('\n'))
-  })
-
-  renderTasks()
-}
-</script>
-</body>
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 16px;
+      }
+      p {
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tasks</h1>
+      <p id="status" role="status">Starting the app…</p>
+    </main>
+    <script>
+      // First visit only: switch on the service worker that runs the app, then load the app.
+      // Later visits never see this page: the service worker answers "/" itself.
+      {
+        const status = document.getElementById('status')
+        const showProblem = (text) => {
+          status.textContent = text
+        }
+        const reloadOnce = () => {
+          // A reload in the last 10 seconds that landed here again means the app did not start.
+          const lastReload = Number(sessionStorage.getItem('todo-app-reloaded-at')) || 0
+          if (Date.now() - lastReload < 10000) {
+            showProblem('The app did not start. Reload the page to try again.')
+            return
+          }
+          sessionStorage.setItem('todo-app-reloaded-at', String(Date.now()))
+          location.reload()
+        }
+        if (!('serviceWorker' in navigator)) {
+          showProblem(
+            'This browser cannot run the app. Try a current Chrome, Edge, Firefox or Safari, outside private browsing.',
+          )
+        } else {
+          navigator.serviceWorker.addEventListener('controllerchange', reloadOnce)
+          navigator.serviceWorker.register('/sw.js').then(
+            () => {
+              if (navigator.serviceWorker.controller) reloadOnce()
+            },
+            () =>
+              showProblem(
+                'The app could not start in this browser. Private browsing can block it.',
+              ),
+          )
+        }
+      }
+    </script>
+  </body>
 </html>

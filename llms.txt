@@ -6,7 +6,7 @@
 - [.claude/CLAUDE.md](.claude/CLAUDE.md): agent onboarding, stack, commands, how to verify
 - [llms-full.txt](llms-full.txt): condensed full overview
 - [README.md](README.md): what it is, how to start and test
-- [docs/](docs/): public demo page (GitHub Pages), separate from the app
+- [docs/](docs/): the GitHub Pages site; runs the app in the browser (built from src/browser/)
 
 ## Rules
 - [.claude/specs/glossary.md](.claude/specs/glossary.md): domain terms to code

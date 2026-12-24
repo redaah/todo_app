@@ -4,8 +4,9 @@ A small web page where one person keeps a list of things to do: see open and fin
 tasks, add a task, tick it off when done. Tasks are saved in a SQLite file, so they
 survive a restart. No account or sign-in.
 
-**Demo:** https://todo.vaqcorp.com/ (a browser-only copy; the real app needs the
-server below).
+**Try it:** https://todo.vaqcorp.com/ runs this same app inside your browser (see
+`src/browser/`); your tasks stay on your device. After changing the app, run
+`npm run build:browser` and commit `docs/` to update the site.
 
 ## Stack
 

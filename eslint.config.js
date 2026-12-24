@@ -10,6 +10,7 @@ export default tseslint.config(
       'playwright-report/',
       'node_modules/',
       'data/',
+      'docs/sw.js',
     ],
   },
   eslint.configs.recommended,

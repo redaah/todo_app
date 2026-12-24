@@ -10,7 +10,8 @@ All code must follow a consistent, AI-native folder architecture.
 - `/specs/`         — Playwright test plans, written by the planner test agent (web apps).
 - `/.claude/specs/` — the repo's rules (these spec files).
 - `data/`           — the SQLite database file (git-ignored except `data/Claude.md`).
-- `docs/`           — the public demo page (GitHub Pages); not part of the app.
+- `src/browser/`    — runs the same app in a visitor's browser, for the GitHub Pages site.
+- `docs/`           — the GitHub Pages site: built browser app (`npm run build:browser`) and demo page.
 - `roadmap/`        — backlog, sprints and the progress log.
 
 Projects may add more folders, but they must follow the same principles.
