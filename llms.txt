@@ -1,0 +1,29 @@
+# Lanes
+
+> Browser-only kanban board (React + Vite + TypeScript). Data is saved in IndexedDB via
+> Dexie; no server, no account. Deployed as a static site to GitHub Pages.
+
+## Start here
+- [Agent guide](.claude/CLAUDE.md): stack, folder map, commands, how to verify
+- [Full overview](llms-full.txt): everything below, condensed in one file
+- [README](README.md): what it is, how to start and test it
+
+## Product
+- [Product definition](product-definition.md): features, entities, business rules
+- [Tech stack brief](tech-stack-config.md)
+- [Glossary](.claude/specs/glossary.md): product words → code
+- [E2E flows](.claude/specs/e2e-flows.md): entry points, code paths, tests
+
+## Rules
+- [Specs index](.claude/specs/Claude.md)
+- [Architecture](.claude/specs/architecture.md)
+- [Testing](.claude/specs/testing-guidelines.md)
+
+## Code
+- [src/](src/Claude.md): app entry, root component, config
+- [Database service](src/services/database/Claude.md)
+- [Components](src/components/Claude.md)
+- [E2E tests](tests/Claude.md)
+
+## Work tracking
+- [Roadmap](roadmap/Claude.md): backlog, sprints, progress log

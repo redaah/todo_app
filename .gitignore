@@ -8,9 +8,6 @@ test-results/
 playwright-report/
 playwright/.cache/
 
-data/*
-!data/Claude.md
-
 node_modules/
 dist/
 coverage/

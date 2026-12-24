@@ -1,0 +1,74 @@
+# Lanes — full overview
+
+## Product
+Lanes is a kanban board for planning work, for a person or a small team lead.
+A board has columns (To do, Doing, Done...); each column holds cards. Cards are dragged
+between columns and columns are dragged to reorder them (mouse, touch, keyboard).
+Columns may have a card limit; going over shows a warning ("6 / 5") but is allowed.
+Cards carry a description, coloured labels, a due date and a checklist; overdue cards
+stand out. A search and filter bar narrows the board (text, label, due state) with a
+match count. Data stays in the browser (IndexedDB); export/import to a JSON file.
+A first visit opens a sample "product launch" board. No server, no sign-in.
+Constraints: works at 360px wide; light and dark follow the system; keyboard drag.
+Out of scope (MVP): sharing, sign-in, attachments, comments, undo history.
+
+## Domain (see .claude/specs/glossary.md)
+- Board: named set of columns; has Columns and Labels. Name 1–60 chars.
+- Column: stage of work; ordered Cards; optional limit 1–99. Name 1–60 chars.
+- Card: title 1–120 chars (blank refused); description, labels, due date, checklist.
+  Overdue = due date before today (local) and not in the board's last column.
+- Label: named colour, belongs to one board.
+- ChecklistItem: done / not done, ordered; card shows "done / total".
+Rules: card order kept across reloads; delete column with cards and delete board ask
+first; user text is plain text, never HTML; invalid import refused, data unchanged;
+filters only hide cards.
+
+## Stack
+- TypeScript strict, React 19, Vite 8, CSS Modules + custom properties (light/dark)
+- Dexie 4 over IndexedDB; @dnd-kit core + sortable
+- vitest 5 + React Testing Library + fake-indexeddb (jsdom); Playwright e2e
+- ESLint 10 flat config (typescript-eslint strict, react-hooks); Prettier
+- Docker dev server: node:22-slim, Vite on 5173; host port = APP_PORT (default 5173)
+- Health: static public/health.json → GET /health.json returns {"status":"ok"}
+- Production: npm run build → dist/, GitHub Pages at todo.vaqcorp.com (public/CNAME)
+
+## Folders
+- index.html — page shell; loads src/main.tsx
+- src/main.tsx — startLanesApp: openLanesDatabase, then render LanesApp
+- src/lanes-app.tsx — root component (heading "Lanes")
+- src/config.ts — loadAppConfig(env): APP_ENV, APP_PORT; used by vite.config.ts
+- src/services/database/ — LanesDatabase (Dexie, version 1, no tables yet)
+- src/components/ — one folder per glossary term (none yet)
+- public/ — health.json, CNAME
+- tests/ — Playwright tests (health.spec.ts, seed.spec.ts)
+- specs/ — Playwright test plans from the planner agent
+- roadmap/ — backlog.json, progress.md, sprints/, designs/
+- .claude/ — CLAUDE.md, specs/, sprint-zero-manifest.md, agents/ (Playwright test agents)
+
+## Flows (see .claude/specs/e2e-flows.md)
+- Health check: public/health.json; tests src/health.test.ts, tests/health.spec.ts
+- Open the app: main.tsx → openLanesDatabase → LanesApp; tests src/lanes-app.test.tsx,
+  src/services/database/lanes-database.test.ts, tests/seed.spec.ts
+
+## Commands (repo root, one per call)
+- Start: ./init.sh (docker compose up --build --wait, then curl /health.json)
+- Test: npm run test · Lint: npm run lint · Types: npm run typecheck
+- Format: npm run format:check · Build: npm run build
+- E2E: npx playwright test (after ./init.sh)
+- Busy port: APP_PORT=5174 ./init.sh and APP_PORT=5174 npx playwright test
+
+## Spec summaries (.claude/specs/)
+- architecture: services (no business rules) vs components (one per domain term);
+  dependencies point entry → components → services → IndexedDB
+- folder-structure: every folder has Claude.md (not .claude/agents/ or .claude/)
+- code-guidelines: ≤150 lines per file, small functions, rules as plain functions,
+  named exports, no any, no dangerouslySetInnerHTML
+- naming-conventions: kebab-case files, PascalCase components/types, camelCase functions
+- type-safety: explicit types on exports, literal unions, unknown over any
+- design-by-contract: validate at boundaries; AppError {errorCode, message, context}
+- testing-guidelines: unit / integration (jsdom + fake IndexedDB) / e2e (Playwright);
+  healer may fix selectors and waits only, never assertions
+- planning-guidelines: Given/When/Then ACs, each with a check; browser check for UI
+- development-guidelines: write → test → lint → types → fix; checker sets passes
+- worktree-hygiene: one worktree per item, removed after merge
+- context-exclusions: skip node_modules, dist, coverage, reports, lock file, media

@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      # Host port: APP_PORT from the shell (default 5173). Inside, Vite always uses 5173.
+      - '${APP_PORT:-5173}:5173'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      APP_PORT: '5173'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:5173/health.json']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s

@@ -1,0 +1,20 @@
+.page {
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
+}
+
+.header {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  color: var(--color-text-muted);
+}
