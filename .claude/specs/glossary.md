@@ -36,7 +36,7 @@ Add a term whenever a new domain idea appears; update code references when you r
 **Domain invariants**:
 - A board name is 1–60 characters after trimming; a blank name is refused.
 - Deleting a board always asks for confirmation.
-- A first visit (no boards saved) opens a sample board.
+- The very first visit in a browser opens a sample board; deleting every board later does not bring it back.
 **Related**: Column, Label
 
 ### Column
