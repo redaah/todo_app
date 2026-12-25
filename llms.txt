@@ -24,6 +24,8 @@
 - [Database service](src/services/database/Claude.md)
 - [Components](src/components/Claude.md)
 - [E2E tests](tests/Claude.md)
+- [Site publishing](site-publishing/Claude.md): keeps public/ to CNAME and health.json; checks the Pages workflow
+- [GitHub workflows](.github/workflows/Claude.md): deploy-pages.yml checks, builds and publishes to GitHub Pages
 
 ## Work tracking
 - [Roadmap](roadmap/Claude.md): backlog, sprints, progress log

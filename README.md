@@ -4,7 +4,10 @@ A kanban board that lives in your browser. Make boards, add columns with card li
 drag cards between them (mouse, touch or keyboard), and give cards labels, due dates
 and checklists. A search and filter bar narrows the board. Everything is saved on your
 device, so it works offline and needs no account. Export all boards to a JSON file and
-import them back.
+import them back (import replaces every board and refuses files over 20 MB).
+
+If the browser blocks storage (some private windows do), Lanes shows a short message
+instead of a blank page.
 
 Live site (once published): https://todo.vaqcorp.com/
 
@@ -35,6 +38,21 @@ npx playwright test    # e2e, after ./init.sh (prefix APP_PORT=... if you change
 ```bash
 npm run build          # static site in dist/
 ```
+
+## Publishing
+
+Every push to `main` runs `.github/workflows/deploy-pages.yml` on GitHub Actions. It installs
+with `npm ci`, then runs `format:check`, `lint`, `typecheck`, `test` and `build`; if any of
+them fails, nothing is published. Otherwise it uploads `dist/` and publishes it to GitHub
+Pages. You can also start it by hand from the Actions tab.
+
+One-time setup on GitHub:
+
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Settings → Pages → Custom domain: `todo.vaqcorp.com` (the `CNAME` file in the build is
+   kept as a harmless copy; with Actions publishing, the setting is what counts).
+3. DNS: a `CNAME` record from `todo.vaqcorp.com` to `<owner>.github.io`.
+4. Check it: https://todo.vaqcorp.com/health.json answers `{"status":"ok"}`.
 
 ## Stack
 

@@ -20,6 +20,6 @@ Edit them here as the project's rules change.
 - `planning-guidelines.md` — acceptance criteria, browser checks, parallel streams
 - `development-guidelines.md` — the write → check → fix loop, sprint tasks, cleanup
 - `documentation-guidelines.md` — rules for `Claude.md` files and other docs
-- `e2e-flows.md` — each flow's entry point, code path and tests
+- `e2e-flows.md` — how flows are recorded; `e2e-flows/` holds one flow file per domain
 - `context-exclusions.md` — paths agents must not read or glob
 - `worktree-hygiene.md` — one worktree per item; remove merged ones

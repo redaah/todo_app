@@ -1,0 +1,1558 @@
+{
+  "id": "sprint-001",
+  "goal": "Lanes works end to end in the browser: boards, columns, cards with drag and drop, a card editor with labels, due dates and checklists, board filters, backup and restore, and a public site build that publishes only what it should.",
+  "status": "done",
+  "branch": "sprint/001",
+  "groups": [
+    [
+      "F8",
+      "F1"
+    ],
+    [
+      "F7",
+      "F2"
+    ],
+    [
+      "F3"
+    ],
+    [
+      "F4"
+    ],
+    [
+      "F9"
+    ],
+    [
+      "F5"
+    ],
+    [
+      "F6"
+    ]
+  ],
+  "items": [
+    {
+      "id": "F8",
+      "title": "Keep internal notes out of the published site",
+      "description": "Vite publishes every file in public/, so public/Claude.md would go live on todo.vaqcorp.com. Move that folder note out of public/ and describe public/ in .claude/CLAUDE.md instead, so the built site holds only health.json and CNAME besides the app.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "a public-files check that takes a list of paths",
+          "when": "it runs on ['CNAME', 'health.json', 'Claude.md'], on ['CNAME'], and on every file found recursively under public/ on disk",
+          "then": "the first fails with a message naming 'Claude.md', the second fails naming the missing 'health.json', and public/ on disk passes (exactly CNAME and health.json, no hidden or nested files)",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-2",
+          "given": "a clean checkout",
+          "when": "a test runs the Vite build into a temporary folder",
+          "then": "the folder's top-level entries are exactly index.html, assets/, CNAME and health.json, and no .md file exists anywhere inside it",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "the docs",
+          "when": "a test reads .claude/CLAUDE.md and .claude/specs/folder-structure.md",
+          "then": "the folder-map line for public/ in .claude/CLAUDE.md names health.json and CNAME and contains the word 'published', and Rule 1 of folder-structure.md lists `public/` among the folders with no Claude.md",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-4",
+          "given": "the app started with ./init.sh",
+          "when": "tests/health.spec.ts requests /health.json and /Claude.md",
+          "then": "/health.json answers 200 with {\"status\":\"ok\"}, and the /Claude.md response body does not contain '# public/' (the note is no longer served)",
+          "verify": "e2e"
+        }
+      ],
+      "depends_on": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Pure public-files check and the site-publishing folder",
+          "files": [
+            "site-publishing/public-files-rules.ts",
+            "site-publishing/index.ts",
+            "site-publishing/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "File lister and build guard plugin; register in vite.config.ts",
+          "files": [
+            "site-publishing/public-files-build-guard.ts",
+            "site-publishing/index.ts",
+            "vite.config.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T3",
+          "title": "Delete public/Claude.md, describe public/ in .claude/CLAUDE.md, exempt public/ in specs, update llms files",
+          "files": [
+            "public/Claude.md",
+            ".claude/CLAUDE.md",
+            ".claude/specs/folder-structure.md",
+            ".claude/specs/architecture.md",
+            ".claude/specs/documentation-guidelines.md",
+            "llms.txt",
+            "llms-full.txt"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "site-publishing/public-files-rules.test.ts",
+        "site-publishing/public-files-build-guard.test.ts",
+        "site-publishing/built-site-contents.test.ts",
+        "site-publishing/public-folder-docs.test.ts",
+        "site-publishing/vite-config-wiring.test.ts",
+        "tests/health.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- site-publishing",
+        "npx playwright test tests/health.spec.ts"
+      ],
+      "e2e_plan": [
+        "request /health.json on the running app, get 200 and {\"status\":\"ok\"}",
+        "request /Claude.md: no body line equals '# public/' and the content-type is not text/markdown"
+      ],
+      "design_ref": null,
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Check round 1 PASS: lock intact; no test or sprint-folder changes on sprint/001-F8; 5 F8 vitest files 28/28 pass (other site-publishing suites failing are pages-workflow tests of a later item); eslint clean; tsc errors only in other items' not-yet-built files; e2e tests/health.spec.ts 2/2 pass, /Claude.md served as text/html app shell.\nCode design: roadmap/designs/F8-code-design.md. Commits with the tests: 9186522, 483058c.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: vitest.config.ts include adds site-publishing/**/*.test.ts\nTest setup: tsconfig.json include adds site-publishing\nTest setup: site-publishing/build-site-into-temp-folder.ts: buildSiteIntoTempFolder() and removeBuiltSite(path) (F7 reuses it)\nTest setup: tests/health.spec.ts: health test renamed, /Claude.md test added\nsrc/test-setup.ts loads fine under @vitest-environment node.\nMessages are checked character for character; lists sorted with plain JS sort; unexpected part, one space, then missing part.\nbuildStart calls this.error exactly once (string or Error); hooks may be functions or { handler }; configResolved gets only { publicDir }.\nAfter T2 the AC-2 build throws the guard message until T3 deletes public/Claude.md (expected).\nsite-publishing/Claude.md and index.ts are created by the implementer in T1.\nAC-4 needs the app served from the checkout under test: a worktree build runs ./init.sh from that worktree first.\nRed state: two suites fail on missing modules, the rest on assertions; health.json test passes now as a guard.\nTest critique (haiku fallback) applied in 483058c: config wiring test, exact messages, throwing this.error spy, exact doc phrases, .md folders, duplicates and case, 150 s build hook. Rejected: a second full build with a bad publicDir, wording tests for architecture.md/llms.txt, missing-folder preconditions."
+    },
+    {
+      "id": "F1",
+      "title": "Boards",
+      "description": "A user can create, rename, switch between and delete boards, and the boards stay saved in this browser. The very first visit opens a sample product-launch board so the app makes sense at a glance. This item also adds the Dexie tables (boards, columns, cards, labels, checklist items) that every later item uses.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "an empty database and today '2026-03-10'",
+          "when": "the app starts, and then starts a second time",
+          "then": "after the first start exactly one board named 'Product launch' is saved and its name is shown as the open board; the database holds at least 3 columns, 3 labels and 1 checklist item for it, a card due '2026-03-09' that is not in the last column, and a column holding more cards than its limit; after the second start there is still exactly one board",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-2",
+          "given": "the app open on the sample board",
+          "when": "the user clicks 'New board' and submits '   ', then submits '  Q3 plan  ', then reloads the page",
+          "then": "'   ' shows 'Board name must be 1–60 characters' and adds no board; 'Q3 plan' (trimmed) is listed in the board switcher, is the open board, and has no columns; after the reload it is still listed and still open",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-3",
+          "given": "board names '', '   ', 61 characters, and 61 characters padded with spaces",
+          "when": "each is checked by the board name rule",
+          "then": "each is refused with 'Board name must be 1–60 characters'; 'A', 60 characters, and 60 characters padded with spaces are accepted, trimmed",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-4",
+          "given": "two saved boards, 'Product launch' open",
+          "when": "the user renames it to 'Launch v2', picks the other board, reloads, then renames the open board to '   '",
+          "then": "after the reload the other board is open and the switcher shows 'Launch v2'; the blank rename shows the board name message, and the switcher and the database keep the old name",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-5",
+          "given": "two saved boards, each with columns, cards, labels and checklist items",
+          "when": "the user clicks 'Delete board' on the open one, clicks 'Cancel', then clicks 'Delete board' and 'Delete', then reloads",
+          "then": "an in-page dialog names the board; after 'Cancel' nothing changes; after 'Delete' the board and all its columns, cards, labels and checklist items are gone from the database, the other board's rows are all unchanged, and the other board is open, also after the reload",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-6",
+          "given": "only one saved board, after the sample board was seeded once",
+          "when": "the user deletes it, confirms, and reloads the page",
+          "then": "the page shows 'No boards yet' and a 'New board' button before and after the reload, and the database holds no board, column, card, label or checklist rows (the sample board does not come back)",
+          "verify": "e2e"
+        }
+      ],
+      "depends_on": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Dexie schema v2, row types and row ids",
+          "files": [
+            "src/services/database/lanes-database.ts",
+            "src/services/database/lanes-rows.ts",
+            "src/services/database/row-ids.ts",
+            "src/services/database/index.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T2",
+          "title": "Local-date helpers and shared Result type",
+          "files": [
+            "src/services/local-dates/local-date-format.ts",
+            "src/services/local-dates/index.ts",
+            "src/services/results/result.ts",
+            "src/services/results/index.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T3",
+          "title": "Board queries (create/rename/delete cascade) and open-board settings",
+          "files": [
+            "src/services/database/board-queries.ts",
+            "src/services/database/open-board-settings.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Database React context and live-query hook",
+          "files": [
+            "src/services/database/lanes-database-context.tsx",
+            "src/services/database/use-live-database-query.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T5",
+          "title": "Board name rule and open-board choice",
+          "files": [
+            "src/components/boards/board-name-rules.ts",
+            "src/components/boards/open-board-choice.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T6",
+          "title": "Sample 'Product launch' board, seeded once",
+          "files": [
+            "src/components/boards/sample-board-content.ts",
+            "src/components/boards/build-sample-board-rows.ts",
+            "src/services/database/sample-board-seeding.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T7",
+          "title": "Shared in-page confirm dialog",
+          "files": [
+            "src/services/dialogs/confirm-dialog.tsx",
+            "src/services/dialogs/index.ts",
+            "src/services/dialogs/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T8",
+          "title": "New board dialog, inline rename form (keyed by board id), switcher, delete dialog, empty state",
+          "files": [
+            "src/components/boards/new-board-dialog.tsx",
+            "src/components/boards/rename-board-form.tsx",
+            "src/components/boards/board-switcher.tsx",
+            "src/components/boards/delete-board-dialog.tsx",
+            "src/components/boards/boards-empty-state.tsx"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T9",
+          "title": "Boards shell and toolbar, index and folder note",
+          "files": [
+            "src/components/boards/boards-shell.tsx",
+            "src/components/boards/boards-toolbar.tsx",
+            "src/components/boards/boards.module.css",
+            "src/components/boards/index.ts",
+            "src/components/boards/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T10",
+          "title": "Wire app start, seeding with today, app shell, tokens and .visually-hidden",
+          "files": [
+            "src/start-lanes-session.ts",
+            "src/main.tsx",
+            "src/lanes-app.tsx",
+            "src/lanes-app.module.css",
+            "src/global-theme.css"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T11",
+          "title": "Glossary (Board invariant, code constructs, term 'Open board'), e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md",
+            "src/services/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/boards/board-name-rules.test.ts",
+        "src/start-lanes-session.test.tsx",
+        "src/lanes-app.test.tsx",
+        "src/services/database/lanes-database.test.ts",
+        "tests/boards-create.spec.ts",
+        "tests/boards-rename-switch.spec.ts",
+        "tests/boards-delete.spec.ts",
+        "tests/boards-delete-last.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/start-lanes-session.test.tsx src/lanes-app.test.tsx src/components/boards/board-name-rules.test.ts src/services/database/lanes-database.test.ts",
+        "npx playwright test tests/boards-create.spec.ts tests/boards-rename-switch.spec.ts tests/boards-delete.spec.ts tests/boards-delete-last.spec.ts"
+      ],
+      "e2e_plan": [
+        "fix the clock at 2026-03-10 12:00, open /, see h2 'Product launch' and the 'Board' switcher",
+        "'New board' opens the dialog with 'Board name' empty and focused",
+        "'   ' + 'Create board' shows 'Board name must be 1–60 characters'; dialog stays; 1 board in the database",
+        "'  Q3 plan  ' creates the board; h2 'Q3 plan' focused; switcher lists both; 'This board has no columns yet.'",
+        "reload keeps 'Q3 plan' open; Cancel adds no board and focus returns to 'New board'",
+        "add a second board through IndexedDB; rename 'Product launch' to 'Launch v2'; switch to 'Team offsite'; reload keeps it",
+        "blank rename shows the error and keeps names; Escape cancels",
+        "delete with two boards: dialog 'Delete board?' with Cancel focused; Cancel changes nothing; Delete leaves 'Team offsite' focused, its rows unchanged",
+        "delete the last board: 'No boards yet' focused, one 'New board', no switcher, content tables empty, sample not re-seeded after reload",
+        "from the empty state create 'Fresh start'"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F1-boards.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Check round 1 PASS: lock intact; no test or sprint-folder changes on sprint/001-F1; 4 vitest files 27/27 pass; eslint and prettier clean; tsc errors only in later items' test files; e2e 11/11 pass on APP_PORT=5174 from the worktree; screens match the F1 screen spec copy (dialogs, rename, delete, empty state, 360px with scrollWidth 360).\nFor deploy cleanup: the inline field error has no small '!' icon from the spec; a failed board delete only logs and closes the dialog with no message on screen; board-controls.module.css is 149 lines.\nCode design: roadmap/designs/F1-code-design.md. Commits with the tests: 22c1b3e, 1e5bd5b.\ndesign_ref is a copy of the screen spec roadmap/designs/F1-boards.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: src/test-setup.ts: HTMLDialogElement showModal/close stand-in, guarded so node-environment suites still load (F2 and F6 rely on it)\nTest setup: tests/helpers/lanes-indexeddb.ts: readLanesRows, putLanesRows, readLanesContentRows, putLanesContentRows\nTest setup: tests/helpers/second-board-rows.ts: SECOND_BOARD_ROWS ('Team offsite', ids e2e-b2...)\nTest setup: tests/helpers/open-lanes-app.ts: openLanesAppOnBoard, expectOpenBoard\nTest setup: tests/helpers/Claude.md new; tests/Claude.md lists the specs\nSix table names and row fields must match the design exactly; services/database/index.ts exports Board, Column, Card, Label, ChecklistItem, LanesDatabase.\nAfter a delete, the remaining boards are renumbered from position 0; settings after deleting the last board are exactly [{key:'sampleBoardSeeded', value:true}].\nError message: role=alert, aria-invalid on the field, aria-describedby linking them.\nFocus: the New board dialog focuses 'Board name' in code (the jsdom stand-in does not autofocus); the Delete dialog focuses Cancel and focus returns to the opener; after create/rename/delete, focus goes to the board h2; after deleting the last board, to 'No boards yet'.\nDelete dialog copy: “Product launch” and all its columns, cards, labels and checklist items will be deleted. This can't be undone.\nNo @testing-library/user-event installed: integration tests use fireEvent.\nRed: board-name-rules and start-lanes-session fail at import; lanes-app AC-6 and lanes-database fail on assertions; the existing h1 'Lanes' test passes as a guard; all 7 e2e fail on the missing h2 'Product launch'.\nTypecheck fails on the missing F1 modules and types until built.\nThe rename form is a real <form> holding the 'Board name' field, its alert, Save and Cancel; tests look inside it.\nStorage failure: 'Couldn't save. Try again.' in a role=alert inside the New board dialog; the dialog stays open; the write must reject when a Dexie creating hook throws.\nAssumed (unattended): AC-5 'the other board's rows are all unchanged' means content unchanged apart from the renumbered position (1 -> 0).\nTest critique (haiku fallback) applied in 1e5bd5b: reload after the refused rename, same-board label check, non-empty guards, accented-name cases, 61-character UI cases, Escape on both dialogs, storage-failure test, looser settings check, scoped alert, test-setup guard. Rejected: busy state, Enter-to-submit, failed first-start seed (not in any AC)."
+    },
+    {
+      "id": "F7",
+      "title": "Publish the site to GitHub Pages",
+      "description": "A GitHub Actions workflow checks and builds the site on every push to main and publishes dist/ to GitHub Pages at https://todo.vaqcorp.com/. A failing check stops the publish, so a broken build never goes live.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": ".github/workflows/deploy-pages.yml",
+          "when": "a test parses it",
+          "then": "it runs on push to main and on workflow_dispatch; has jobs 'build' and 'deploy'; build uses actions/checkout, Node 22, npm ci, npm run format:check, npm run lint, npm run typecheck, npm run test, npm run build, then actions/upload-pages-artifact with path 'dist'; deploy uses actions/deploy-pages; permissions are contents: read, pages: write, id-token: write; every 'npm run <script>' it calls exists in package.json",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-2",
+          "given": "the workflow check",
+          "when": "it runs on the real workflow and on fixtures where deploy lacks 'needs: build', a check step comes after the upload, a step has continue-on-error: true, a command ends in '|| true', or deploy has if: always()",
+          "then": "the real workflow passes and each fixture fails with a message naming its problem",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-3",
+          "given": "a clean checkout",
+          "when": "a test runs the Vite build into a temporary folder",
+          "then": "CNAME trimmed equals 'todo.vaqcorp.com', health.json parses to {\"status\":\"ok\"}, and every script src and stylesheet href in index.html starts with '/assets/' and names a file that exists in assets/",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "the built site served with 'npm run preview' on APP_PORT",
+          "when": "a browser opens '/'",
+          "then": "the 'Lanes' heading is shown and the console has no errors",
+          "verify": "e2e"
+        }
+      ],
+      "depends_on": [
+        "F8"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Add yaml as a devDependency",
+          "files": [
+            "package.json",
+            "package-lock.json"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Workflow shape reader and problem types",
+          "files": [
+            "site-publishing/pages-workflow-shape.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Workflow build rules",
+          "files": [
+            "site-publishing/pages-workflow-build-rules.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Bypass rules, checkPagesWorkflow, index re-export",
+          "files": [
+            "site-publishing/pages-workflow-bypass-rules.ts",
+            "site-publishing/pages-workflow-check.ts",
+            "site-publishing/index.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T5",
+          "title": "Pages workflow and .github folder notes",
+          "files": [
+            ".github/workflows/deploy-pages.yml",
+            ".github/Claude.md",
+            ".github/workflows/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T6",
+          "title": "Document publishing",
+          "files": [
+            "site-publishing/Claude.md",
+            ".claude/CLAUDE.md",
+            ".claude/specs/folder-structure.md",
+            "tests/Claude.md",
+            "README.md",
+            "llms.txt",
+            "llms-full.txt"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "site-publishing/pages-workflow-file.test.ts",
+        "site-publishing/pages-workflow-build-rules.test.ts",
+        "site-publishing/pages-workflow-trigger-rules.test.ts",
+        "site-publishing/pages-workflow-node-version.test.ts",
+        "site-publishing/pages-workflow-bypass-rules.test.ts",
+        "site-publishing/pages-workflow-deploy-condition.test.ts",
+        "site-publishing/pages-workflow-skip-rules.test.ts",
+        "site-publishing/built-site-contents.test.ts",
+        "tests/built-site-preview.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- site-publishing",
+        "npx playwright test tests/built-site-preview.spec.ts"
+      ],
+      "e2e_plan": [
+        "build the site into a temp folder and start 'npm run preview -- --outDir <tmp>' on a free port",
+        "record console errors and page errors",
+        "open http://127.0.0.1:<previewPort>/",
+        "see the 'Lanes' heading",
+        "wait for network idle; no console errors",
+        "stop the preview process group and delete the temp folder"
+      ],
+      "design_ref": null,
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Check round 1 (checker): PASS. Sprint lock intact vs 4813d4c; no listed test or sprint folder changed on sprint/001-F7. vitest site-publishing 116/116 (12 files), playwright built-site-preview 1/1, lint/format clean; typecheck errors only in later items' src test/fixture files. Note for deploy: the workflow's typecheck step will fail CI until those later items land.\nCode design: roadmap/designs/F7-code-design.md. Commits with the tests: 080bc0b, d15f302.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: site-publishing/create-valid-pages-workflow.ts (test-only fixture helpers)\nTest setup: site-publishing/read-real-pages-workflow.ts (test-only, imports 'yaml'; never export from index.ts)\nTest setup: tests/start-built-site-preview.ts (test-only; reuses F8's buildSiteIntoTempFolder)\nTest setup: site-publishing/built-site-contents.test.ts gains a 'F7: published site files' block (4 tests); F8's tests unchanged\nTest setup: FixtureWorkflow.permissions is Record<string,string> | string; CHECK_COMMANDS exported from create-valid-pages-workflow.ts\nBuild-rule and skip-rule fixtures expect exactly one problem from checkPagesWorkflow: deploy bypass rules must not fire when deploy is missing; bypass rules add nothing to pure build-rule fixtures.\nLint-after-upload fixture: findBypassRuleProblems(readPagesWorkflowShape(w)) gives only CHECK_AFTER_UPLOAD.\nBUILD_STEP_OUT_OF_ORDER message: \"build job runs 'npm run typecheck' before 'npm run lint'; required order: ...\".\nBare if: always() on deploy only needs to include DEPLOY_RUNS_ALWAYS (DEPLOY_NOT_MAIN fires too).\nA step's label is its name when it has one.\nRed: 5 new suites fail at import (missing modules), then on missing 'yaml' (T1), then on missing .github/workflows/deploy-pages.yml (T5). AC-3 (4) and AC-4 (1) pass now as guard tests. F8 failures unchanged.\nTypecheck fails with TS2307 for the missing modules and 'yaml' plus TS7006 on 3 callbacks until the real types exist.\nAll tests go through checkPagesWorkflow (./pages-workflow-check).\nDeploy 'if' containing always(), failure() or cancelled() gives DEPLOY_RUNS_ALWAYS (design updated after the test review); upload path must be exactly 'dist'.\nPreview helper starts vite preview with --host 127.0.0.1 on a free port, retries once, and includes the stderr tail in errors.\nAssumed (unattended): AC-4 serves the built site on a free port, not APP_PORT, so the running Docker app is not disturbed.\nTest critique (haiku fallback) applied in d15f302: parametrized check commands, trigger/permission/step/deploy-condition cases, null-safe real-workflow read, Node negatives, src regex, preview host/cleanup/retry, exact heading, no networkidle. Rejected: loosening exact messages, F8's listing test, APP_PORT for AC-4, a rule for uses without @version."
+    },
+    {
+      "id": "F2",
+      "title": "Columns with work limits",
+      "description": "A user can add, rename, drag to reorder and delete the columns of a board, and set an optional card limit per column. When a column holds more cards than its limit its header warns with the count, so work does not pile up. Moving into a full column stays allowed: the warning is the rule, not a block.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "an open board with columns A, B",
+          "when": "the user submits '   ' in the add-column field, then '  Review ', then reloads",
+          "then": "'   ' shows 'Column name must be 1–60 characters' and adds nothing; 'Review' appears as the last column; after the reload the columns are A, B, Review",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-2",
+          "given": "column names '', '   ', 61 characters, 61 characters padded with spaces, and limits '0', '-1', '100', '2.5', '1e1', 'abc'",
+          "when": "each is checked by the column name and card limit rules",
+          "then": "names are refused with 'Column name must be 1–60 characters' (length counted after trimming), limits with 'Limit must be a whole number from 1 to 99'; an empty limit (no limit), '1' and '99' are accepted",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-3",
+          "given": "a column with limit 5 seeded in the database",
+          "when": "it holds 6 cards, then 5, then 3, then has its limit removed",
+          "then": "the header shows '6 / 5' with accessible text 'Over limit'; then '5 / 5' and '3 / 5' without 'Over limit'; then the count alone ('3') without 'Over limit'",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "columns A, B, C, each holding one card",
+          "when": "the user moves B left by keyboard (focus its drag handle, Space, ArrowLeft, Space), drags C before B with the mouse, starts a keyboard move of A and presses Escape, then reloads",
+          "then": "the order is B, A, C after the keyboard move and C, B, A after the mouse drag; Escape leaves C, B, A; after the reload it is C, B, A and each card is still in its own column",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-5",
+          "given": "column 'Doing' holding 2 cards and an empty column 'Later', seeded in the database next to other columns",
+          "when": "the user deletes each",
+          "then": "'Doing' opens an in-page dialog 'Delete column \"Doing\" and its 2 cards?'; 'Cancel' keeps the column and its cards in the database; confirming removes them; 'Later' is removed with no dialog; all other columns and cards are unchanged",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-6",
+          "given": "a column 'Doing' with no limit",
+          "when": "the user renames it to '   ', then to '  Next  ', sets its limit to '5', then to '0', then clears it, reloading after each saved change",
+          "then": "'   ' shows the column name message and keeps 'Doing'; 'Next' is saved; the header shows 'N / 5'; '0' shows the limit message and the saved limit stays 5; after clearing, the header shows the count alone",
+          "verify": "e2e"
+        }
+      ],
+      "depends_on": [
+        "F1"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Column name and card limit rules",
+          "files": [
+            "src/components/columns/column-name-rules.ts",
+            "src/components/columns/column-card-limit-rules.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Column queries, deletion cascade, board read, renumber helper",
+          "files": [
+            "src/services/database/column-queries.ts",
+            "src/services/database/column-deletion.ts",
+            "src/services/database/board-columns-reading.ts",
+            "src/services/database/row-positions.ts",
+            "src/services/database/index.ts",
+            "src/services/database/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Board drag-and-drop service",
+          "files": [
+            "src/services/drag-and-drop/board-drag-context.tsx",
+            "src/services/drag-and-drop/board-drag-items.ts",
+            "src/services/drag-and-drop/use-board-sortable-item.ts",
+            "src/services/drag-and-drop/use-board-drag-monitor.ts",
+            "src/services/drag-and-drop/board-drag-announcements.ts",
+            "src/services/drag-and-drop/index.ts",
+            "src/services/drag-and-drop/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Count text, deletion title, card grouping",
+          "files": [
+            "src/components/columns/column-card-count.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T5",
+          "title": "Header, count pill, actions menu, rename and limit forms, delete flow",
+          "files": [
+            "src/components/columns/column-header.tsx",
+            "src/components/columns/column-count-pill.tsx",
+            "src/components/columns/column-actions-menu.tsx",
+            "src/components/columns/column-rename-form.tsx",
+            "src/components/columns/column-limit-form.tsx",
+            "src/components/columns/column-delete-flow.tsx",
+            "src/components/columns/board-column.module.css",
+            "src/components/columns/column-forms.module.css"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T6",
+          "title": "Sortable column shell, add form, empty state, card titles",
+          "files": [
+            "src/components/columns/sortable-board-column.tsx",
+            "src/components/columns/add-column-form.tsx",
+            "src/components/columns/columns-empty-state.tsx",
+            "src/components/columns/column-card-titles.tsx"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T7",
+          "title": "Columns view and row, order hook",
+          "files": [
+            "src/components/columns/board-columns-view.tsx",
+            "src/components/columns/board-columns-row.tsx",
+            "src/components/columns/use-board-column-order.ts",
+            "src/components/columns/board-columns-view.module.css",
+            "src/components/columns/index.ts",
+            "src/components/columns/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T8",
+          "title": "Plug the view into the open board",
+          "files": [
+            "src/lanes-app.tsx",
+            "src/global-theme.css"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T9",
+          "title": "Docs: glossary, e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md",
+            "src/services/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/columns/column-name-rules.test.ts",
+        "src/components/columns/column-card-limit-rules.test.ts",
+        "src/components/columns/column-card-count.test.tsx",
+        "src/services/database/column-queries.test.ts",
+        "src/services/database/column-deletion.test.ts",
+        "tests/columns-add.spec.ts",
+        "tests/columns-reorder.spec.ts",
+        "tests/columns-reorder-announcements.spec.ts",
+        "tests/columns-delete.spec.ts",
+        "tests/columns-edit.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/components/columns src/services/database/column-queries.test.ts src/services/database/column-deletion.test.ts",
+        "npx playwright test tests/columns-add.spec.ts tests/columns-reorder.spec.ts tests/columns-reorder-announcements.spec.ts tests/columns-delete.spec.ts tests/columns-edit.spec.ts"
+      ],
+      "e2e_plan": [
+        "open / with the clock at 2026-03-10 12:00, wait for h2 'Product launch'",
+        "write the 'Columns test' rows to IndexedDB, reload, pick 'Columns test'",
+        "AC-1: blank and 61-char names refused with 'Column name must be 1–60 characters'; '  Review ' added, field emptied and focused, kept after reload; empty board shows 'No columns yet'",
+        "AC-4: keyboard move B left, mouse drag C onto B, Escape cancels; order kept after reload; exact announcements",
+        "AC-5: delete dialog 'Delete column \"Doing\" and its 2 cards?', Cancel changes nothing, Delete removes the column and its cards, 'Column deleted.'; empty column deleted with no dialog",
+        "AC-6: rename refuses blank, saves '  Next  ' as 'Next'; limit 5 shows '2 / 5'; limit 0 refused with 'Limit must be a whole number from 1 to 99'; clearing the limit shows '2'; all kept after reload"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F2-columns.md",
+      "passes": true,
+      "attempts": 3,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F2-code-design.md. Commits with the tests: ccff069, c07abba.\ndesign_ref is a copy of the screen spec roadmap/designs/F2-columns.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: tests/helpers/column-board-rows.ts: buildColumnBoardRows, toColumnSeedId, COLUMN_BOARD_ID, COLUMN_BOARD_NAME\nTest setup: tests/helpers/column-board-page.ts: openColumnBoard, findColumnRegion, findColumnSections, findColumnHeadings, chooseColumnAction, readSavedBoardColumns\nTest setup: tests/Claude.md and tests/helpers/Claude.md list the new files\nTest setup: tests/helpers/column-board-page.ts: findColumnWithOpenField, pickUpColumnByKeyboard added\nAC-3 integration renders <LanesApp database={db} /> (not BoardColumnsView alone), so F3 can add the required wrapColumnsRow prop.\nColumns are <section aria-labelledby=h3>; 'Column actions' stays visible during a rename; only one rename/limit form open at a time; the add form is a <form>.\n'Column actions' opens role=menu with 'Rename column', 'Set limit', 'Delete column'.\nCount pill shows exactly 'n / limit' or 'n'; 'Over limit' text only when over the limit.\nThe 'Move column' handle has title 'Move column', aria-pressed while lifted, the exact screen-spec description, and exact announcements.\nAfter a delete, focus goes to the next column's 'Column actions'; role=status shows 'Column deleted.'; the remaining columns are renumbered 0..n-1.\nDB: updateColumnSettings throws on limit 0/100 or a blank name; moveColumnToPosition throws RangeError out of range; 'Board not found' / 'Column not found'.\nAssumed (unattended): deleteColumnWithCards on a missing id rejects with 'Column not found'.\nRed: columns and database suites fail on the missing F1 schema and F2 modules; all 10 e2e fail on the missing h2 'Product launch'; no guard tests.\nAssumed (unattended): AC-5 'all other columns and cards are unchanged' means id, name, limit, order and cards unchanged; positions are renumbered 0..n-1.\ndescribeColumnDeletion is exported from ./column-card-count: ('X', 1) gives 'Delete column \"X\" and its 1 card?'.\nAnnouncements are read from a role=status region whose whole text is the announcement.\nTest critique (haiku fallback) applied in c07abba: AC-6 chained on 'Next', Escape on rename and limit forms, exact Doing checklist precondition, last-column empty state, invalid-name add refusals, 1-card title, no fixed wait, reduced motion before the drag, status-scoped announcements. Kept: the page-wide aria-pressed wait (the drag overlay can duplicate the column). Rejected: save-failure revert, emoji length, drop-on-itself (not in any AC).\nCheck 1 FAIL: 47/47 vitest pass, lint and types clean on F2 files, lock intact; 8/10 e2e pass. AC-4 keyboard move fails in tests/columns-reorder.spec.ts:63 (B with a card: ArrowLeft does not move it, Space does not drop, aria-pressed stays) and tests/columns-reorder-announcements.spec.ts:52 (no 'Move cancelled. Column C is back at position 3 of 3.'). Also prettier --check fails on 5 F2 files (board-columns-row.tsx, column-card-count.ts, sortable-board-column.tsx, use-board-drag-monitor.ts, use-board-sortable-item.ts).\nCheck 2 FAIL: lock intact; tests and sprint folder unchanged; 47/47 vitest pass; 10/10 e2e pass (reorder specs 15/15 with --repeat-each=5); eslint and prettier clean; no tsc errors in F2 files. Design copy mismatch: columns-empty-state.tsx shows 'This board has no columns yet. Add a column for each step of your work, like To do, Doing and Done.' but F2-columns.md says the empty state replaces F1's 'This board has no columns yet.' and the sentence is exactly 'Add a column for each step of your work, like To do, Doing and Done.'. The extra sentence is kept so F1's tests/boards-create.spec.ts:35 and :49 still pass. That is a plan conflict between F1's test and F2's design, so a person must decide which one changes.\nCheck 3 PASS (rerun after f44be22 fixed F1's boards-create spec): lock intact; tests and sprint folder unchanged on the item branch; 47/47 vitest pass; 14/14 e2e pass in the worktree (the 10 F2 specs plus F1's boards-create.spec.ts); eslint and prettier clean; no tsc errors in F2 files (remaining tsc errors are only in test files of items not built yet). The empty state now shows only 'No columns yet' and 'Add a column for each step of your work, like To do, Doing and Done.', as in F2-columns.md. Screenshot of the app matches the spec layout (handle, h3, count pill, actions, over-limit icon and warning edge). Catch blocks all show 'Couldn't save. Try again.' or call onFailed; none hide errors."
+    },
+    {
+      "id": "F3",
+      "title": "Add and move cards",
+      "description": "A user can add cards to a column and drag them within a column or into another one with mouse, touch or keyboard. The order is kept exactly as the user left it, across reloads. This is the heart of the board.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "column 'To do' holding card 'Plan launch'",
+          "when": "the user types '  Write press release ' in that column's add-card field, presses Enter, and reloads",
+          "then": "the field is cleared and 'To do' shows 'Plan launch', 'Write press release' in that order, before and after the reload",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-2",
+          "given": "a column's add-card field and saved cards",
+          "when": "the user submits '   ', then a title of 121 characters after trimming, then 120 characters padded with spaces",
+          "then": "the first two show 'Card title must be 1–120 characters', keep the typed text in the field, and leave every stored card exactly as before; the third is saved as the 120-character title",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "column A with cards a1, a2, column B with b1, b2, and an empty column C",
+          "when": "the user drags a1 with the mouse to between b1 and b2, then drags a2 into C, then reloads",
+          "then": "A is empty, B shows b1, a1, b2 and C shows a2, before and after the reload",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-4",
+          "given": "column A with cards a1, a2, a3 and an empty column B",
+          "when": "the user focuses a1, presses Space, ArrowDown, Space; focuses a3, presses Space, ArrowRight, Space; focuses a2, presses Space, ArrowRight, Escape; then reloads",
+          "then": "A shows a2, a1 and B shows a3; the Escape move changes nothing; the order is the same after the reload",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-5",
+          "given": "a 360×740 touch screen with column 'To do' holding 'Plan launch' and an empty column 'Doing'",
+          "when": "the user drags 'Plan launch' by touch into 'Doing' and reloads",
+          "then": "'Plan launch' is in 'Doing' before and after the reload; the first column's add-card field lies fully inside the viewport and document.documentElement.scrollWidth is 360 (columns scroll inside the board area)",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-6",
+          "given": "column A holding 3 cards and column B with limit 5 holding 5 cards, in the database",
+          "when": "the board's move action moves A's middle card to the top of B",
+          "then": "the move succeeds; B's saved positions are 0..5 and A's are 0..1 with no gaps or duplicates; B's header reads '6 / 5'",
+          "verify": "integration"
+        }
+      ],
+      "depends_on": [
+        "F2"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Card title rule",
+          "files": [
+            "src/components/cards/card-title-rules.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Card queries: add at end, move with both columns renumbered",
+          "files": [
+            "src/services/database/card-queries.ts",
+            "src/services/database/index.ts",
+            "src/services/database/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Drag kinds, drop-zone hook, monitor over type, kind registry with one overlay",
+          "files": [
+            "src/services/drag-and-drop/board-drag-items.ts",
+            "src/services/drag-and-drop/use-board-drop-zone.ts",
+            "src/services/drag-and-drop/use-board-drag-monitor.ts",
+            "src/services/drag-and-drop/board-drag-kind-registry.tsx",
+            "src/services/drag-and-drop/board-drag-context.tsx",
+            "src/services/drag-and-drop/index.ts",
+            "src/services/drag-and-drop/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Collision detection and keyboard coordinates for cards",
+          "files": [
+            "src/services/drag-and-drop/board-collision-detection.ts",
+            "src/services/drag-and-drop/board-keyboard-coordinates.ts",
+            "src/services/drag-and-drop/board-drag-context.tsx"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T5",
+          "title": "Pure card order preview helpers",
+          "files": [
+            "src/components/cards/card-order-preview.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T6",
+          "title": "Card order hook, provider, status region, announcements",
+          "files": [
+            "src/components/cards/use-board-card-order.ts",
+            "src/components/cards/board-card-order-context.tsx",
+            "src/components/cards/card-drag-announcements.ts"
+          ],
+          "size": "L"
+        },
+        {
+          "id": "T7",
+          "title": "Sortable card tile and face",
+          "files": [
+            "src/components/cards/sortable-card-tile.tsx",
+            "src/components/cards/card-tile-face.tsx",
+            "src/components/cards/card-tile.module.css"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T8",
+          "title": "Column card list with drop zone, empty box, add-card form",
+          "files": [
+            "src/components/cards/column-card-list.tsx",
+            "src/components/cards/add-card-form.tsx",
+            "src/components/cards/column-card-list.module.css",
+            "src/components/cards/index.ts",
+            "src/components/cards/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T9",
+          "title": "Wire into columns view and app; delete ColumnCardTitles",
+          "files": [
+            "src/components/columns/board-columns-view.tsx",
+            "src/components/columns/board-column.module.css",
+            "src/components/columns/column-card-titles.tsx",
+            "src/components/columns/index.ts",
+            "src/components/columns/Claude.md",
+            "src/lanes-app.tsx"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T10",
+          "title": "Docs: glossary, e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/cards/card-title-rules.test.ts",
+        "src/components/cards/add-card-form.test.tsx",
+        "src/components/cards/card-move-over-limit.test.tsx",
+        "src/components/cards/card-order-preview.test.ts",
+        "src/services/database/card-queries.test.ts",
+        "src/services/database/card-queries-refusals.test.ts",
+        "tests/cards-add.spec.ts",
+        "tests/cards-move-mouse.spec.ts",
+        "tests/cards-move-keyboard.spec.ts",
+        "tests/cards-move-announcements.spec.ts",
+        "tests/cards-move-touch.spec.ts",
+        "tests/cards-move-save-error.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/components/cards src/services/database/card-queries.test.ts src/services/database/card-queries-refusals.test.ts",
+        "npx playwright test tests/cards-add.spec.ts tests/cards-move-mouse.spec.ts tests/cards-move-keyboard.spec.ts tests/cards-move-announcements.spec.ts tests/cards-move-touch.spec.ts tests/cards-move-save-error.spec.ts"
+      ],
+      "e2e_plan": [
+        "open /, wait for 'Product launch', write 'Columns test' rows, reload, pick 'Columns test'",
+        "AC-1: add '  Write press release ' with Enter; field empty and focused; kept after reload; '   ' refused with 'Card title must be 1–120 characters'",
+        "AC-3: mouse drag a1 to 25% down b2 -> B: b1, a1, b2; drag a2 onto C's 'No cards yet' -> kept after reload, positions 0..n-1",
+        "AC-4: keyboard Space/ArrowDown/Space reorders; ArrowRight moves across columns; Escape cancels; kept after reload; Enter does not lift; exact announcements",
+        "AC-5: 360x740 touch, add field on screen, page width 360; touch-hold-drag 'Plan launch' onto Doing; kept after reload",
+        "save error: block IndexedDB writes to cards after seeding, keyboard-move a1 down, hear 'Couldn't save. Try again.', order and rows revert",
+        "drop a1 on the page title (outside any column): nothing changes",
+        "keyboard move into a column with cards, dropped with Enter"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F3-cards-drag.md",
+      "passes": true,
+      "attempts": 2,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F3-code-design.md. Commits with the tests: 89410d4, bc740c2.\ndesign_ref is a copy of the screen spec roadmap/designs/F3-cards-drag.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: tests/helpers/card-drag-gestures.ts: findColumnCardList, readColumnCardTitles, findCardTile, findPointInBox, findVisibleCentre, dragCardByMouse, pickUpCardByKeyboard, dragCardByTouch (CDP touch, 300ms hold), scrollBoardSoColumnStartsAt; waitForPaintedFrames; drag helpers wait for aria-pressed and painted frames; scrollBoardSoColumnStartsAt scrolls instantly and waits until the column stops moving\nTest setup: tests/Claude.md and tests/helpers/Claude.md list the new files\nCard list is <ol aria-label='Cards in {name}'> with one <li> per card whose title span (the tile aria-labelledby target) holds the title; tile is role=button, tabindex=0, aria-roledescription='card', named by the title, described exactly by the instructions; aria-pressed while lifted.\nAdd form per column: 'Card title' textbox (placeholder 'Add a card'), 'Add card' button, role=alert inside the region; after Enter the field is empty and focused; a failed write shows 'Couldn't save. Try again.' and keeps the text.\nFocus stays on the moved tile after a keyboard drop or Escape, also across columns; Enter does not lift; ArrowUp at top and ArrowLeft in the first column do nothing.\nPhone: at 360x740 the first column's add field is fully on screen and documentElement.scrollWidth is exactly 360.\nmoveCardToPosition refuses with RangeError, 'Card not found', 'Column not found', 'Card and column are on different boards', changing nothing.\nRed: pure suites fail at import; DB/integration suites fail on the missing F1 schema; all 8 e2e fail on the missing 'Product launch' heading; no guards.\nTitles render as plain text (a '<b>x</b>' title creates no b element).\nTest critique (haiku fallback) applied in bc740c2: move save-failure e2e (an IndexedDB-level write blocker, since jsdom has no layout), Enter drop into a non-empty column, outside drop cancels, plain-text title, hook-ran assertion, exact refusal lists in their own file, live-region announcements, no fixed sleeps. Rejected: busy state, emoji length (not in any AC).\nReadiness round 1 fix in 5112284: readColumnCardTitles reads title spans only; save-error spec formatted.\nTitle rule (readiness fix): each card <li> directly inside <ol aria-label=\"Cards in {column}\"> holds one tile <div role=\"button\" aria-roledescription=\"card\"> whose aria-labelledby points to the title <span> (F3 screen spec, 'Card tile'); the test helpers read only that span's trimmed text, never chips, meta row or hidden badge text.\nRun 2026-12-24 (rerun after f44be22): needs_human. 3 tests in src/components/cards/add-card-form.test.tsx (refuses_a_blank_title, refuses_a_121_characters_title, a_failed_write_shows_couldnt_save) end with expect(await database.table('cards').toArray()).toEqual(SEEDED_CARDS), but SEEDED_CARDS is [todo-1, doing-1] and Dexie toArray() returns rows sorted by id (doing-1 first). The rows match; only the order differs, so the tests can never pass. Suggested test fix: compare without order, or put doing-1 first in SEEDED_CARDS. Built on sprint/001-F3 (10 feat(F3) commits), not merged.\nCheck round 1 (after b1790a9): FAIL. Sprint lock intact; tests and sprint folder untouched on the item branch. 6/6 listed vitest files pass (38 tests); lint and prettier clean; type errors only in later items' tests and fixtures. E2E 10/11 pass; tests/cards-move-touch.spec.ts test_AC_5_touch_drag_into_an_empty_column_on_a_360px_phone_survives_a_reload fails 4/4 runs (also alone, 1 worker): the card lifts (aria-pressed=true) but after the touch moves and touchEnd 'Plan launch' stays in 'To do' and 'Doing' is empty. Fix: make a touch drag at 360x740 land in an empty column (check whether the board scroller pans or the drag is cancelled during touch moves, and that the empty card list is hit by collision detection under touch).\nCheck round 2 (after ece01d4, auto-scroll edge band narrowed to 5%): PASS. Sprint lock intact (plan commit 4813d4c); listed tests, helpers and sprint folder untouched on the item branch. 6/6 listed vitest files pass (38 tests); lint and prettier clean; tsc errors only in later items' tests and fixtures, none in F3 files. E2E 11/11 pass; touch and mouse specs also pass 15/15 with --repeat-each=5. Copy matches the screen spec verbatim; desktop and 360px screenshots match the spec layout. Errors are shown to the user, not hidden. Note: a run of the whole src/components/cards folder also picks up F4/F9 tests, which fail as expected until those items are built."
+    },
+    {
+      "id": "F4",
+      "title": "Edit card title, description and labels",
+      "description": "A user opens a card to change its title and description and to tag it with coloured labels. Labels belong to one board, so each board keeps its own set. Typed text is always shown as plain text.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "a card 'Draft blog post'",
+          "when": "the user opens it by click, changes the title to 'Publish blog post', types a description, clicks 'Save', reloads, opens it with Enter on the focused card, edits the title and presses Escape",
+          "then": "the board shows 'Publish blog post'; after the reload the editor shows the new title and description; Escape closes the editor without saving the last edit",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-2",
+          "given": "an open card editor with a changed description",
+          "when": "the user saves with the title '', then '   ', then 121 characters after trimming",
+          "then": "each shows 'Card title must be 1–120 characters', the editor stays open, and the database and the board card keep the old title and old description",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "a card titled '<b>x</b>' with description '<img src=x onerror=alert(1)>' and label '<i>y</i>'",
+          "when": "the board card and its editor are shown",
+          "then": "the card tile shows the title and label as literal text; the editor's title and description fields hold the exact strings; no b, img or i element exists inside the board area or the editor",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "an open card editor on board A and the fixed label colours red, orange, yellow, green, blue, purple",
+          "when": "the user creates label 'Urgent' in red, attaches it, saves and reloads, then detaches it, saves and reloads",
+          "then": "after the first reload the card shows an 'Urgent' chip using the red label colour; after the second it shows no chip and 'Urgent' is still offered on board A",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-5",
+          "given": "board A with label 'Urgent' and two cards, and board B with label 'Later'",
+          "when": "the user opens the second card on A and a card on B",
+          "then": "A's card offers 'Urgent' and not 'Later'; B's card offers 'Later' and not 'Urgent'",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-6",
+          "given": "label names '', '   ', 31 characters, and 'urgent' on a board that already has 'Urgent'",
+          "when": "each is checked by the label name rule",
+          "then": "the first three are refused with 'Label name must be 1–30 characters' and the duplicate (case ignored) with 'A label with this name already exists'; 'Bug' and 30 characters are accepted",
+          "verify": "unit"
+        }
+      ],
+      "depends_on": [
+        "F3"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Label name rule and colour names",
+          "files": [
+            "src/components/labels/label-name-rules.ts",
+            "src/components/labels/label-colour-names.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Label queries and card details save",
+          "files": [
+            "src/services/database/label-queries.ts",
+            "src/services/database/card-details-queries.ts",
+            "src/services/database/index.ts",
+            "src/services/database/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Board labels provider and tile chips",
+          "files": [
+            "src/components/labels/board-labels-context.tsx",
+            "src/components/labels/card-label-chips.tsx",
+            "src/components/labels/label-chips.module.css"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T4",
+          "title": "Label picker with new-label fields",
+          "files": [
+            "src/components/labels/card-label-picker.tsx",
+            "src/components/labels/new-label-fields.tsx",
+            "src/components/labels/label-picker.module.css",
+            "src/components/labels/index.ts",
+            "src/components/labels/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T5",
+          "title": "Card editor provider, dialog, draft hook",
+          "files": [
+            "src/components/cards/card-editor-context.tsx",
+            "src/components/cards/card-editor-dialog.tsx",
+            "src/components/cards/use-card-editor-draft.ts",
+            "src/components/cards/card-editor.module.css"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T6",
+          "title": "Card editor form and footer: fields, errors, save guard, F9 sections area",
+          "files": [
+            "src/components/cards/card-editor-form.tsx",
+            "src/components/cards/card-editor-footer.tsx"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T7",
+          "title": "Tile opens editor; label row and description",
+          "files": [
+            "src/components/cards/sortable-card-tile.tsx",
+            "src/components/cards/card-tile-face.tsx",
+            "src/components/cards/card-tile.module.css",
+            "src/components/cards/index.ts",
+            "src/components/cards/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T8",
+          "title": "Wire providers into the app",
+          "files": [
+            "src/lanes-app.tsx"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T9",
+          "title": "Docs: glossary, e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/labels/label-name-rules.test.ts",
+        "src/services/database/label-queries.test.ts",
+        "src/services/database/card-details-queries.test.ts",
+        "src/components/cards/card-editor-title-errors.test.tsx",
+        "src/components/cards/card-editor-plain-text.test.tsx",
+        "src/components/cards/card-editor-save-error.test.tsx",
+        "src/components/labels/board-labels-scope.test.tsx",
+        "src/components/labels/new-label-fields.test.tsx",
+        "tests/card-editor-edit.spec.ts",
+        "tests/card-labels-attach.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/components/labels src/components/cards/card-editor-title-errors.test.tsx src/components/cards/card-editor-plain-text.test.tsx src/components/cards/card-editor-save-error.test.tsx src/services/database/label-queries.test.ts src/services/database/card-details-queries.test.ts",
+        "npx playwright test tests/card-editor-edit.spec.ts tests/card-labels-attach.spec.ts"
+      ],
+      "e2e_plan": [
+        "open the 'Columns test' board, click tile 'Draft blog post': dialog 'Edit card' shows 'In column To do', Title focused",
+        "edit title and two-line description, Save: dialog closes, tile focused, 'Card saved.' announced, survives reload",
+        "Escape, Cancel and Close discard edits and return focus to the tile; a backdrop click keeps the dialog open",
+        "Space on a tile lifts the card and opens no editor",
+        "create label 'Urgent' (Red) in the editor, tick it, Save, reload: red chip 'Urgent' on the tile and 'Labels: Urgent' in its description",
+        "untick and Save: chip gone, label still offered",
+        "Enter in 'Label name' creates the label without saving the card; Cancel keeps the label",
+        "at 1280x800, a backdrop click at (4,4) keeps the editor open with the typing",
+        "Space lifts 'Draft blog post', Enter drops it: no editor opens, order unchanged",
+        "mouse-drag 'Draft blog post' to the empty 'Doing' column: no editor opens; a later click opens it"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F4-card-editor.md",
+      "passes": true,
+      "attempts": 2,
+      "status": "passed",
+      "notes": "Check rerun after 9a4f3cc (PASS): sprint lock intact vs 4813d4c; no listed test or sprint-folder change on sprint/001-F4 vs sprint/001; vitest 8 files 49/49 pass; eslint clean; tsc errors only in later items' test files (backups, board-filters, checklists, due-dates, local-dates, dialogs), none in F4 files; Playwright 8/8 pass (card-editor-edit 6, card-labels-attach 2) on APP_PORT=5174; editor copy, inline errors, chips and layout match designs/F4-card-editor.md; catch blocks surface errors to the user. Note for deploy: label create failure is shown but not logged (card save logs).\nCheck round 1 (FAIL): sprint lock intact; vitest 49/49 pass; lint clean; typecheck errors only in later items' test files. Playwright 6/8: tests/card-labels-attach.spec.ts AC-4 tests fail at lines 57 and 108, because readLanesRows(page,'labels') expects only the new label, but the F1 sample board 'Product launch' (merged, F1 AC-1 needs at least 3 labels) adds Design/Urgent/Docs/Engineering/Marketing rows. This is a test-plan conflict, not an F4 code bug: the spec must filter labels by COLUMN_BOARD_ID (needs a person, since tests are locked). Design copy matches.\nCode design: roadmap/designs/F4-code-design.md. Commits with the tests: cd1564d, 8ccfa7e.\ndesign_ref is a copy of the screen spec roadmap/designs/F4-card-editor.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: tests/helpers/card-editor-page.ts (new): findCardEditor, openCardEditorByClick, findCardEditorParts, readSavedCard; listed in tests/helpers/Claude.md\nContract: native dialog named by h2 'Edit card'; errors role=alert (title error inside the dialog with aria-invalid and aria-describedby; label errors inside fieldset 'New label'); chips carry data-label-colour; tile name stays the title only, labels go in its description.\nSave failure ('Couldn't save. Try again.', editor stays open, nothing written) is checked in card-editor-save-error.test.tsx.\nEnter in 'Label name' is simulated as keydown then form.requestSubmit() unless cancelled (@testing-library/user-event is not installed); the e2e spec checks it in a real browser.\nTest critique (haiku fallback) applied in 8ccfa7e. Rejected: locating chips without data-label-colour, dropping title focus/aria-describedby checks, nits (double submit, 1-char title, long description). Assumed: label length counts UTF-16 units, like card titles.\nCard tiles keep the F3 title rule: chips go outside the title span.\nTitle rule (readiness fix): each card <li> directly inside <ol aria-label=\"Cards in {column}\"> holds one tile <div role=\"button\" aria-roledescription=\"card\"> whose aria-labelledby points to the title <span> (F3 screen spec, 'Card tile'); the test helpers read only that span's trimmed text, never chips, meta row or hidden badge text.\nRun 2026-12-24 (rerun after b1790a9): needs_human. No code change this round. tests/card-labels-attach.spec.ts lines 56-57, 69, 85 and 108-109 read the whole Dexie labels table and expect only the new label, but F1 sample board Product launch adds 5 labels (Design, Urgent, Docs, Engineering, Marketing). Fix needed from a person: filter rows to boardId === COLUMN_BOARD_ID before every labels check (or clear the sample board labels in test setup), then unlock the file or re-plan F4 and rerun the checker. Do not change F1 seeding."
+    },
+    {
+      "id": "F9",
+      "title": "Due dates and checklists on cards",
+      "description": "A user gives a card a due date and a checklist of steps. Overdue cards stand out and a card shows its checklist progress as 'done / total', so the board shows at a glance what is late and how far each card is.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "today '2026-03-10' and due dates stored as local 'YYYY-MM-DD' strings",
+          "when": "the overdue rule checks cards",
+          "then": "due '2026-03-09' and not in the last column is overdue; due '2026-03-10', due '2026-03-09' in the last column, no due date, and any card on a one-column board are not overdue; the result is the same with the process timezone set to America/New_York and to Asia/Tokyo",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-2",
+          "given": "a board with at least two columns, a card in the first column, and the browser timezone set to America/New_York",
+          "when": "the user (1) sets its due date to yesterday and reloads, (2) moves it to the last column, (3) moves it back, (4) sets the due date to tomorrow, (5) sets yesterday again and clears the date",
+          "then": "the card on the board shows 'Overdue' after step 1 (also after the reload, with the date still set), not after step 2, again after step 3, not after step 4, and not after step 5, where the editor shows no due date",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-3",
+          "given": "an open card editor",
+          "when": "the user adds checklist items 'Draft', 'Review', 'Send', ticks 'Draft' and reloads the page",
+          "then": "the card on the board shows '1 / 3' before and after the reload, and the editor lists Draft, Review, Send in that order with only 'Draft' ticked",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-4",
+          "given": "a card with checklist items 'Draft' (ticked) and 'Review' (not ticked), showing '1 / 2'",
+          "when": "the user submits '   ' as a new item, then deletes 'Draft', then deletes 'Review', and the component is remounted from the database",
+          "then": "the blank item is not added ('1 / 2' stays); after deleting 'Draft' the card shows '0 / 1'; after deleting 'Review' no progress text is shown (not '0 / 0'); after remount the database holds no checklist items for the card",
+          "verify": "integration"
+        }
+      ],
+      "depends_on": [
+        "F4"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Local-date check and today hook",
+          "files": [
+            "src/services/local-dates/local-date-validation.ts",
+            "src/services/local-dates/use-local-today.ts",
+            "src/services/local-dates/index.ts",
+            "src/services/local-dates/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Checklist queries with positions in transactions",
+          "files": [
+            "src/services/database/checklist-queries.ts",
+            "src/services/database/index.ts",
+            "src/services/database/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Board progress read; save dueDate",
+          "files": [
+            "src/services/database/board-checklist-progress.ts",
+            "src/services/database/card-details-queries.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Overdue rule and due-date labels",
+          "files": [
+            "src/components/due-dates/card-overdue-rule.ts",
+            "src/components/due-dates/due-date-label.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T5",
+          "title": "Checklist item rule and progress text",
+          "files": [
+            "src/components/checklists/checklist-item-rules.ts",
+            "src/components/checklists/checklist-progress-text.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T6",
+          "title": "Due-dates provider and tile badge",
+          "files": [
+            "src/components/due-dates/board-due-dates-context.tsx",
+            "src/components/due-dates/card-due-date-badge.tsx",
+            "src/components/due-dates/due-dates.module.css"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T7",
+          "title": "Checklist progress provider and tile progress",
+          "files": [
+            "src/components/checklists/board-checklist-progress-context.tsx",
+            "src/components/checklists/card-checklist-progress.tsx"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T8",
+          "title": "Tile meta row and display column",
+          "files": [
+            "src/components/cards/card-tile-face.tsx",
+            "src/components/cards/sortable-card-tile.tsx",
+            "src/components/cards/column-card-list.tsx",
+            "src/components/cards/card-tile.module.css"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T9",
+          "title": "Due date field in the draft",
+          "files": [
+            "src/components/due-dates/card-due-date-field.tsx",
+            "src/components/due-dates/index.ts",
+            "src/components/due-dates/Claude.md",
+            "src/components/cards/use-card-editor-draft.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T10",
+          "title": "Checklist editor (add, tick, delete, Enter guard, focus, status)",
+          "files": [
+            "src/components/checklists/card-checklist-editor.tsx",
+            "src/components/checklists/checklist-item-row.tsx",
+            "src/components/checklists/checklists.module.css",
+            "src/components/checklists/index.ts",
+            "src/components/checklists/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T11",
+          "title": "Editor sections slot and provider wiring (checklist writes survive Cancel; move the provider stack out if lanes-app.tsx passes ~120 lines)",
+          "files": [
+            "src/components/cards/card-editor-context.tsx",
+            "src/components/cards/card-editor-form.tsx",
+            "src/components/cards/Claude.md",
+            "src/lanes-app.tsx"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T12",
+          "title": "Docs: glossary terms, e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/due-dates/card-overdue-rule.test.ts",
+        "src/components/due-dates/due-date-label.test.ts",
+        "src/services/local-dates/local-date-validation.test.ts",
+        "src/components/checklists/checklist-item-rules.test.ts",
+        "src/components/checklists/checklist-progress-text.test.ts",
+        "src/services/database/checklist-queries.test.ts",
+        "src/services/database/board-checklist-progress.test.ts",
+        "src/services/database/card-due-date-save.test.ts",
+        "src/services/database/card-details-queries.test.ts",
+        "src/components/checklists/checklist-delete-progress.test.tsx",
+        "src/components/checklists/card-checklist-editor.test.tsx",
+        "src/components/cards/due-date-checklist-enter-guard.test.tsx",
+        "src/components/due-dates/card-due-date-field.test.tsx",
+        "src/components/due-dates/card-due-date-draft.test.tsx",
+        "src/components/cards/card-tile-meta-row.test.tsx",
+        "tests/due-date-overdue.spec.ts",
+        "tests/checklist-progress.spec.ts",
+        "src/components/due-dates/card-due-date-badge.test.tsx",
+        "src/services/local-dates/use-local-today.test.tsx",
+        "src/components/due-dates/card-overdue-midnight.test.tsx",
+        "src/components/checklists/checklist-save-failure.test.tsx",
+        "src/services/database/checklist-add-refusals.test.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/components/due-dates src/components/checklists src/services/local-dates src/services/database/checklist-queries.test.ts src/services/database/board-checklist-progress.test.ts src/services/database/card-due-date-save.test.ts src/services/database/card-details-queries.test.ts src/services/database/checklist-add-refusals.test.ts src/components/cards/card-tile-meta-row.test.tsx src/components/cards/due-date-checklist-enter-guard.test.tsx",
+        "npx playwright test tests/due-date-overdue.spec.ts tests/checklist-progress.spec.ts"
+      ],
+      "e2e_plan": [
+        "AC-2: timezone America/New_York, clock fixed at 2026-03-10T16:00Z; board 'Columns test' with 'Write report' in Todo and an empty Done column",
+        "set Due date 2026-03-09, Save: tile shows 'Mar 9' and 'Overdue'; still so after reload",
+        "keyboard-move the card to Done: 'Overdue' is gone right after the drop, before the saved column changes; move back: 'Overdue' returns right after the drop",
+        "set 2026-03-11: no 'Overdue'; set 2026-03-09 again: 'Overdue'",
+        "'Clear due date' empties and focuses the input; Save: no date, saved dueDate null; reopen: no 'Clear due date' button",
+        "AC-3: editor shows 'No items yet.' and 'Checklist changes save right away.'; add Draft ('Item added.' visible), Review, Send: tile '0 / 3'",
+        "tick Draft: editor '1 of 3 done', tile '1 / 3' while the dialog is open; still '1 / 3' after close and reload; reopen: order Draft, Review, Send with only Draft ticked"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F9-due-dates-checklists.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Checker round 1 (sprint/001-F9 at fd9cd09): PASS. Plan lock intact (planning commit 4813d4c); no listed test or sprint-folder change on the branch. Unit run: 148 F9 tests pass across 20 files; the 16 failures in that run are local-week-end.test.ts, a later item's test picked up by the src/services/local-dates folder glob. Lint clean. Type errors only in test files of items not built yet (backups, board-filters, all-boards, dialogs, local-week-end). Full unit suite: no regression in items built earlier. Playwright due-date-overdue + checklist-progress: 2/2 pass on APP_PORT=5174. Design copy matches the screen spec word for word; tile shows 'Mar 9', 'Overdue' badge and '1 / 3' as specced. lanes-app.tsx is 87 lines after the provider wiring.\nCode design: roadmap/designs/F9-code-design.md. Commits with the tests: 0dd6248, 0cea373.\ndesign_ref is a copy of the screen spec roadmap/designs/F9-due-dates-checklists.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: tests/helpers/open-lanes-app.ts: openLanesAppOnBoard(page, boardName, fixedTime = E2E_TODAY)\nTest setup: tests/helpers/column-board-page.ts: openColumnBoard(page, rows, fixedTime?)\nTest setup: tests/helpers/card-meta-page.ts (new): NEW_YORK_TODAY_MOMENT, findCardListItem, findDueDateField, findChecklistSection, addChecklistItemInEditor, readSavedChecklist, readBrowserNow\nTest setup: F4's card-details-queries.test.ts: every updateCardDetails call passes dueDate (the planned edit)\nImplementer must provide: isLocalDate and useLocalToday in services/local-dates; readCardChecklistItems, addChecklistItem, setChecklistItemDone, deleteChecklistItem, readBoardChecklistProgress, the ChecklistItem type and Card.dueDate in services/database; updateCardDetails accepting dueDate and throwing 'Invalid due date'; components/due-dates/{card-overdue-rule, due-date-label, card-due-date-field}; components/checklists/{checklist-item-rules, checklist-progress-text}. Tile hidden-description order: labels, due, overdue, progress.\nAssumed: integration tests (AC-4 included) fake only Date at 2026-03-10 12:00 local instead of the design's real clock, to follow the fixed-today rule.\nAssumed: the AC-2 e2e saves 2026-03-09 before 'Clear due date', so clearing is tested on a saved date.\nTest critique (haiku fallback) applied in 0cea373: badge follows displayColumnId (unit and e2e), useLocalToday midnight timer plus focus/visibilitychange, tile turns Overdue at midnight without reload, checklist save failure ('Couldn't save. Try again.'), service refusals for blank/201-char items and a missing card, a real settle point in the Enter-guard tests. Rejected: data-testid on tiles, nits.\nAssumed: addChecklistItem checks the 1–200 rule itself; CardDueDateBadge shows the short date too; 'Item added.' uses the usual 1px visually-hidden style so toBeVisible passes.\nCard tiles keep the F3 title rule: the meta row and hidden due text go outside the title span.\nTitle rule (readiness fix): each card <li> directly inside <ol aria-label=\"Cards in {column}\"> holds one tile <div role=\"button\" aria-roledescription=\"card\"> whose aria-labelledby points to the title <span> (F3 screen spec, 'Card tile'); the test helpers read only that span's trimmed text, never chips, meta row or hidden badge text."
+    },
+    {
+      "id": "F5",
+      "title": "Search and filter the board",
+      "description": "A user narrows the board by text, by label and by due state (overdue, due this week, no date), and sees how many cards match. Filters only hide cards; they never change or reorder data.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "ordered columns (the last one known), cards, and today Wednesday '2026-03-11'",
+          "when": "the filter rule runs",
+          "then": "text matches title or description ignoring case and surrounding spaces, '   ' means no text filter, and '[' is matched literally; one label keeps cards with it; 'Overdue' uses the overdue rule (a past-due card in the last column is excluded); 'Due this week' keeps due '2026-03-11' to Sunday '2026-03-15' and not Monday '2026-03-16' (on a Sunday only that day); 'No date' keeps cards without a due date; text, label and due state must all match; the result keeps the input order and the input is not changed",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-2",
+          "given": "a board with 10 cards in 2 columns, 'press' in one card's title and another card's description, and a column with limit 5 holding 6 cards",
+          "when": "the user types 'press' in the search box and then clears it",
+          "then": "only the 2 cards show with '2 of 10 cards' and the over-limit header still reads '6 / 5'; after clearing, all 10 show in their original order, the count text is gone, and every database row equals its state before the search",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "a board with 3 cards in 2 columns, none mentioning 'zzz' and none overdue",
+          "when": "the user searches 'zzz', then clears it and picks 'Overdue'",
+          "then": "both times 'No cards match' is shown once for the board with '0 of 3 cards', and both column headers stay visible",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "the sample board, seeded with the browser clock fixed at '2026-03-11'",
+          "when": "the user picks 'Overdue', then 'Due this week', then 'No date', then a label with 'Overdue', then 'Clear filters', then sets a filter and reloads",
+          "then": "each choice shows at least one card, every visible card meets the choice and every hidden card fails it, and the count reads 'X of Y cards' with X the visible cards; 'Clear filters' brings back every card; after the reload the search text, label and due state are all cleared",
+          "verify": "e2e"
+        },
+        {
+          "id": "AC-5",
+          "given": "a board with an active filter",
+          "when": "the user tries to drag a card by mouse or keyboard",
+          "then": "the card does not move, the stored order is unchanged, and the hint 'Clear filters to move cards' is shown",
+          "verify": "integration"
+        }
+      ],
+      "depends_on": [
+        "F4",
+        "F9"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Week-end date helper",
+          "files": [
+            "src/services/local-dates/local-week-end.ts",
+            "src/services/local-dates/index.ts",
+            "src/services/local-dates/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Pure filter rule and copy",
+          "files": [
+            "src/components/board-filters/board-card-filter-rule.ts",
+            "src/components/board-filters/board-filter-copy.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T3",
+          "title": "Filter provider with live counts and move hint state",
+          "files": [
+            "src/components/board-filters/board-filter-context.tsx",
+            "src/components/board-filters/use-board-filter-counts.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Filter bar, no-match banner, announcements",
+          "files": [
+            "src/components/board-filters/board-filter-bar.tsx",
+            "src/components/board-filters/no-cards-match-banner.tsx",
+            "src/components/board-filters/board-filter-bar.module.css",
+            "src/components/board-filters/index.ts",
+            "src/components/board-filters/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T5",
+          "title": "Drag-disable option on sortable items",
+          "files": [
+            "src/services/drag-and-drop/use-board-sortable-item.ts",
+            "src/services/drag-and-drop/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T6",
+          "title": "Card list hides cards; tile blocks moves and reports tries",
+          "files": [
+            "src/components/cards/column-card-list.tsx",
+            "src/components/cards/sortable-card-tile.tsx",
+            "src/components/cards/use-blocked-card-move.ts",
+            "src/components/cards/card-tile.module.css",
+            "src/components/cards/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T7",
+          "title": "Wiring and open-board layout",
+          "files": [
+            "src/board-filter-wiring.tsx",
+            "src/lanes-app.tsx",
+            "src/lanes-app.module.css",
+            "src/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T8",
+          "title": "Docs: glossary 'Board filter', e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/services/local-dates/local-week-end.test.ts",
+        "src/components/board-filters/board-card-filter-rule.test.ts",
+        "src/components/board-filters/board-search-count.test.tsx",
+        "src/components/board-filters/board-filter-no-match.test.tsx",
+        "src/components/board-filters/filtered-drag-blocked.test.tsx",
+        "src/components/board-filters/board-filter-board-switch.test.tsx",
+        "tests/board-filters.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/services/local-dates/local-week-end.test.ts src/components/board-filters src/components/cards/card-tile-meta-row.test.tsx",
+        "npx playwright test tests/board-filters.spec.ts tests/due-date-overdue.spec.ts"
+      ],
+      "e2e_plan": [
+        "timezone America/New_York, clock fixed at 2026-03-11 noon; open the sample board 'Product launch': 13 cards, no 'X of 13 cards' count; filtered-out cards have no li at all, not a hidden one",
+        "'Label' list: All labels, Design, Docs, Engineering, Marketing, Urgent; 'Due' list: Any due date, Overdue, Due this week, No date",
+        "Due 'Overdue': only 'Finalize pricing page', '1 of 13 cards'",
+        "Due 'Due this week': Write press release, Record product demo video, Fix sign-up email bug, Landing page hero copy; '4 of 13 cards'",
+        "Due 'No date': the 5 undated cards, '5 of 13 cards'",
+        "Urgent + Overdue: only 'Finalize pricing page'; Urgent + Due this week: only 'Fix sign-up email bug'",
+        "'Clear filters': all 13 back, lists reset, count and button gone",
+        "search 'pricing' + Urgent + Overdue: only 'Finalize pricing page'",
+        "reload: filters reset, 13 cards, no count, no 'Clear filters'"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F5-filters.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Code design: roadmap/designs/F5-code-design.md. Commits with the tests: 6d83f8d, 9587282.\ndesign_ref is a copy of the screen spec roadmap/designs/F5-filters.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: src/components/board-filters/board-filter-test-board.ts (new, test-only helper): random database per test, seed board, pick filter options by visible text, read shown card titles, settlePendingWork\nTest setup: Rescoped bare 'Overdue' queries to the lists 'Cards in ...' in F9's src/components/cards/card-tile-meta-row.test.tsx and tests/due-date-overdue.spec.ts; nothing else changed there\nImplementer: AC-4 titles and the 13-card total come from F1's sample board design with today 2026-03-11; F1's seed must match. Each tile's title span (aria-labelledby target) must equal the card title. 'Clear filters to move cards' is one text node in a role=status, shown once however many tries are blocked; 'Filters cleared.' sits in a role=status. Blocked pointer try swallows the next click; a plain click on a filtered tile still opens 'Edit card'. 'Clear filters' focuses 'Search cards'; Escape in search clears only the text; column counts keep saved totals; 'No cards yet' hidden while filtering; no 'Label' list when the board has no labels.\nAssumed (design): AC-4 means label 'Urgent' with due state 'Overdue'.\nFiltered-out cards render no li (helpers count hidden li too). The filter resets when the open board changes (board-filter-board-switch.test.tsx).\nTest critique (haiku fallback) applied in 9587282: hidden-li check, waits before every 'not lifted' check, database-based settle helper, exact header pill text ('4 / 10', '6 / 5') also after clearing, board switch test, unmount before database delete, removed a delegation-only test. Rejected: nits (new hidden card, deleted selected label, multi-word search, invalid LocalDate).\nReadiness round 1 fix in 947dc7f: readShownCardTitles reads title spans only.\nTitle rule (readiness fix): each card <li> directly inside <ol aria-label=\"Cards in {column}\"> holds one tile <div role=\"button\" aria-roledescription=\"card\"> whose aria-labelledby points to the title <span> (F3 screen spec, 'Card tile'); the test helpers read only that span's trimmed text, never chips, meta row or hidden badge text.\nChecker round 1 (sprint/001-F5 @ 194ec18): PASS. Sprint lock intact; listed tests and sprint folder untouched. vitest F5 run: 7 files, 49/49 pass, 0 skipped. Playwright board-filters + due-date-overdue: 3/3 pass (APP_PORT=5174). Lint and prettier clean; typecheck errors only in unbuilt later-item tests (backups, database all-boards, confirm-dialog tone). Full suites: only those later-item tests fail (vitest 31, Playwright backup-export-import). Screens match the F5 screen spec copy and layout (filter bar, count, Clear filters, drag hint, No cards match banner). Deploy cleanup: src/components/board-filters/board-filter-bar.module.css is 157 lines (over the 150 guideline)."
+    },
+    {
+      "id": "F6",
+      "title": "Export and import backup",
+      "description": "A user exports all boards to a JSON file and imports them back, so their work can be backed up or moved to another browser. A file that is not a valid Lanes export is refused and nothing changes.",
+      "acceptance_criteria": [
+        {
+          "id": "AC-1",
+          "given": "two boards with columns (one with a limit), cards with descriptions, labels, due dates and checklist items (one ticked), and local today '2026-03-10'",
+          "when": "the export builder runs",
+          "then": "the file name is 'lanes-backup-2026-03-10.json' and the content is { format: 'lanes-export', version: 1, boards: [...] } where boards, columns, cards and checklist items are in display order and carry every field: board name and labels (name, colour); column name and limit; card title, description, due date and label names; checklist item text and done",
+          "verify": "unit"
+        },
+        {
+          "id": "AC-2",
+          "given": "an export of two full boards and a database holding other boards",
+          "when": "the file is imported and 'Replace' is confirmed",
+          "then": "exporting the database again gives content equal to the original file, and the first imported board is shown on screen",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-3",
+          "given": "saved boards and files that are: not JSON; missing format 'lanes-export'; version 2; a card title of '   ' or 200 characters on the second board; a column limit of 0; a 61-character column name; a card naming a label its board lacks",
+          "when": "the user imports each",
+          "then": "'This file is not a Lanes export' is shown, no replace dialog opens, and every table equals its state before",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-4",
+          "given": "3 saved boards (and, separately, 1 saved board) and a valid file with 2 boards",
+          "when": "the user imports it, clicks 'Cancel', imports the same file again and clicks 'Replace'",
+          "then": "the dialog asks 'Replace your 3 boards with 2 boards from the file?' ('Replace your 1 board with 2 boards from the file?' for one board); after 'Cancel' nothing changes and the second import opens the dialog again; after 'Replace' the database holds only the file's boards, columns, cards, labels and checklist items",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-5",
+          "given": "saved boards and a valid file",
+          "when": "a database write fails partway through 'Replace'",
+          "then": "'Import failed; your boards are unchanged' is shown and every table equals its state before (one transaction)",
+          "verify": "integration"
+        },
+        {
+          "id": "AC-6",
+          "given": "the sample board with an added card 'Imported card'",
+          "when": "the user clicks 'Export', then in a fresh browser context imports the downloaded file and clicks 'Replace'",
+          "then": "a 'lanes-backup-*.json' download happens, and the fresh context shows 'Product launch' with 'Imported card' in it",
+          "verify": "e2e"
+        }
+      ],
+      "depends_on": [
+        "F4",
+        "F9"
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Export file types, rules contract and copy",
+          "files": [
+            "src/components/backups/lanes-export-format.ts",
+            "src/components/backups/backup-copy.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T2",
+          "title": "Pure export builder with display order and file name",
+          "files": [
+            "src/components/backups/build-lanes-backup.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T3",
+          "title": "Import checker over the whole file",
+          "files": [
+            "src/components/backups/parse-lanes-export.ts",
+            "src/components/backups/parse-lanes-export-columns.ts"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T4",
+          "title": "Turn a checked file into board rows",
+          "files": [
+            "src/components/backups/lanes-export-to-rows.ts"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T5",
+          "title": "Read-all, count and one-transaction replace",
+          "files": [
+            "src/services/database/all-boards-reading.ts",
+            "src/services/database/all-boards-replacing.ts",
+            "src/services/database/index.ts",
+            "src/services/database/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T6",
+          "title": "File reading and download helpers",
+          "files": [
+            "src/services/file-transfer/read-file-as-text.ts",
+            "src/services/file-transfer/download-text-file.ts",
+            "src/services/file-transfer/index.ts",
+            "src/services/file-transfer/Claude.md"
+          ],
+          "size": "S"
+        },
+        {
+          "id": "T7",
+          "title": "Backup provider, buttons, message bar, dialog; ConfirmDialog gains tone 'danger', busy, node message",
+          "files": [
+            "src/components/backups/use-backup-transfer.ts",
+            "src/components/backups/backup-context.tsx",
+            "src/components/backups/backup-buttons.tsx",
+            "src/components/backups/backup-message-bar.tsx",
+            "src/components/backups/backups.module.css",
+            "src/components/backups/index.ts",
+            "src/components/backups/Claude.md",
+            "src/services/dialogs/confirm-dialog.tsx"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T8",
+          "title": "Top-bar slots, rules object, app wiring; move the provider stack to src/app-providers.tsx",
+          "files": [
+            "src/components/boards/boards-shell.tsx",
+            "src/components/boards/Claude.md",
+            "src/lanes-export-rules.ts",
+            "src/app-providers.tsx",
+            "src/lanes-app.tsx",
+            "src/Claude.md"
+          ],
+          "size": "M"
+        },
+        {
+          "id": "T9",
+          "title": "Docs: glossary Backup, e2e flows, folder notes",
+          "files": [
+            ".claude/specs/glossary.md",
+            ".claude/specs/e2e-flows.md",
+            "src/components/Claude.md",
+            "src/services/Claude.md"
+          ],
+          "size": "S"
+        }
+      ],
+      "tests": [
+        "src/components/backups/build-lanes-backup.test.ts",
+        "src/components/backups/parse-lanes-export.test.ts",
+        "src/components/backups/parse-lanes-export-accepted.test.ts",
+        "src/components/backups/lanes-export-to-rows.test.ts",
+        "src/components/backups/backup-copy.test.ts",
+        "src/components/backups/backup-round-trip.test.tsx",
+        "src/components/backups/backup-import-refused.test.tsx",
+        "src/components/backups/backup-import-confirm.test.tsx",
+        "src/components/backups/backup-import-write-failure.test.tsx",
+        "src/components/backups/backup-messages.test.tsx",
+        "src/components/backups/backup-messages-import.test.tsx",
+        "src/services/database/all-boards-replacing.test.ts",
+        "src/services/database/all-boards-reading.test.ts",
+        "src/services/dialogs/confirm-dialog-tone-busy.test.tsx",
+        "tests/backup-export-import.spec.ts"
+      ],
+      "run_commands": [
+        "npm run test -- src/components/backups src/services/database/all-boards-replacing.test.ts src/services/database/all-boards-reading.test.ts src/services/dialogs/confirm-dialog-tone-busy.test.tsx",
+        "npx playwright test tests/backup-export-import.spec.ts"
+      ],
+      "e2e_plan": [
+        "fix the clock at 2026-03-10 12:00 and open /; see the 'Product launch' heading",
+        "in column 'Backlog' type 'Imported card' in 'Card title' and press Enter; see it in the Backlog list",
+        "click 'Export'; a download named 'lanes-backup-2026-03-10.json' starts; see the status 'Backup exported.'",
+        "save the download; it parses as JSON with format 'lanes-export' and version 1",
+        "open a fresh browser context at / with the same fixed clock; see 'Product launch' with no 'Imported card'",
+        "click 'Import' and choose the saved file",
+        "see the dialog 'Replace your 1 board with 1 board from the file?' with 'Cancel' focused",
+        "click 'Replace'; 'Product launch' is open; 'Imported card' is in Backlog; status 'Backup imported: 1 board.'"
+      ],
+      "design_ref": "roadmap/sprints/sprint-001/designs/F6-backup.md",
+      "passes": true,
+      "attempts": 1,
+      "status": "passed",
+      "notes": "Checker round 1: PASS. Sprint lock intact (plan 4813d4c); listed tests and sprint folder unchanged on sprint/001-F6. 14 vitest files / 118 tests pass; full suite 76 files / 584 tests; lint, typecheck, build clean; tests/backup-export-import.spec.ts passes and the full e2e suite passes (49/49) on APP_PORT=5174. Walked the design: top bar Export/Import, refusal bar 'This file is not a Lanes export', Replace dialog copy with Cancel focused, 360px top bar fits (page scrollWidth beyond 360 comes from the board columns, from before F6).\nCode design: roadmap/designs/F6-code-design.md. Commits with the tests: cb59f82, 9a8e47b.\ndesign_ref is a copy of the screen spec roadmap/designs/F6-backup.md (Markdown, made by ui-designer; no claude.ai artifact, so no design_artifact). The screen spec wins on copy and visuals.\nAssumed: no Figma file or screenshot exists; the screen spec was written from the acceptance criteria.\nAssumed: all 9 ready items are in this sprint, more than the 5-item default, because the request was 'all ready backlog items' and nobody could be asked.\nAssumed: design approved without a person (unattended run).\nAssumed: second opinions on design and tests came from a haiku agent, because OpenCode was rate-limited and hung.\nTest setup: Test-only helpers in src/components/backups/: two-board-lanes-export.fixture.ts, lanes-tables-snapshot.fixture.ts, lanes-export-rules.fixture.ts, backup-test-app.ts (type-checked by tsconfig.build.json, so npm run build fails until F6 code exists, like F5's helper)\nTest setup: backup-test-app.ts countImportInputResets(); withFileChange takes an optional base file\nImplementer: tests import components/backups/{lanes-export-format, backup-copy, build-lanes-backup, parse-lanes-export, lanes-export-to-rows}.ts and services/dialogs/confirm-dialog.tsx; services/database/index.ts must export readAllBoardRows, countBoards, replaceAllBoards. Backups code must import downloadTextFile and readFileAsText through services/file-transfer/index.ts (the test mocks it). status/alert live regions exist from the first render. Messages match exactly, no trailing full stop on the AC messages. Focus returns to 'Import' after refusal, write failure, Cancel or Escape; after import it goes to the board h2 (tabindex -1). Escape and cancel ignored while busy. Checklist items written last inside the same transaction.\nTest critique (haiku fallback) applied in 9a8e47b: input value reset check, fixture names that sort against position (Away day, Check facts), 6 missing-key refusals, 5 exact length caps, double Replace writes once, fresh e2e context keeps project options. Rejected: missing clock (helper sets it), tabindex/error text/focus checks (in design), exact JSON text (design says 2-space stringify), ConfirmDialog location."
+    }
+  ]
+}

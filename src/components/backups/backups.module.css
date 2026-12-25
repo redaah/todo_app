@@ -1,0 +1,135 @@
+/* Backup buttons, message bar and Replace dialog text (screen spec F6-backup.md). */
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.ghostButton,
+.dismissButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+.ghostButton:hover,
+.dismissButton:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+.ghostButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ghostButton:focus-visible,
+.dismissButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-4) 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  animation: bar-fade-in var(--motion-base) var(--ease-out);
+}
+.barEmpty {
+  margin: 0;
+  padding: 0;
+  border: none;
+  animation: none;
+}
+.barError {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+}
+.barSuccess {
+  background: var(--color-accent-soft);
+  border-color: var(--color-border);
+}
+.barIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 8px;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.barError .barIcon {
+  stroke: var(--color-danger);
+}
+.barSuccess .barIcon {
+  stroke: var(--color-accent);
+}
+.barText {
+  flex: 1;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+.barText:empty {
+  flex: 0;
+}
+.dismissButton {
+  flex: none;
+  width: 32px;
+  padding: 0;
+}
+.dialogBody {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+}
+.dialogTip {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+@keyframes bar-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 480px) {
+  .ghostButton {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  .buttonText {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    white-space: nowrap;
+  }
+  .dismissButton {
+    width: 40px;
+    height: 40px;
+  }
+}

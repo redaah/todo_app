@@ -1,0 +1,60 @@
+/* The 'Column actions' popup menu (screen spec F2, "Column actions menu"). */
+.menuAnchor {
+  position: relative;
+  margin-left: auto;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+  animation: fade-in var(--motion-fast) ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.menuItem,
+.menuItemDanger {
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menuItemDanger {
+  color: var(--color-danger);
+}
+.menuItem:hover {
+  background: var(--color-surface-sunken);
+}
+.menuItemDanger:hover {
+  background: var(--color-danger-soft);
+}
+:is(.menuItem, .menuItemDanger):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.menuDivider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-border);
+}
+@media (max-width: 480px) {
+  .menuItem,
+  .menuItemDanger {
+    height: 40px;
+  }
+}

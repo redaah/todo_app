@@ -1,0 +1,32 @@
+/* "Clear filters to move cards", shown in the filter bar after a blocked move (screen spec F5). */
+.hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.hintIcon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.hintText {
+  border-radius: var(--radius-sm);
+  animation: hintFlash var(--motion-slow) var(--ease-out);
+}
+@keyframes hintFlash {
+  from {
+    background: var(--color-accent-soft);
+  }
+}
+@media (max-width: 480px) {
+  .hint {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}

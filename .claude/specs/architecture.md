@@ -72,8 +72,9 @@ server and no API: the "entry point" in the dependency arrow above is the React 
 
 ## 6. Required Documentation
 
-Every folder (except `.claude/agents/`, and `.claude/` itself, which its `CLAUDE.md`
-covers) MUST contain a `Claude.md` describing:
+Every folder (except `.claude/agents/`, `.claude/` itself, which its `CLAUDE.md`
+covers, and `public/`, whose every file is published, so `.claude/CLAUDE.md` describes it)
+MUST contain a `Claude.md` describing:
 - its purpose
 - its subfolders and important files
 - dependencies and interactions

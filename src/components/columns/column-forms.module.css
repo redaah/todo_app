@@ -1,0 +1,114 @@
+/* Column forms: rename, set limit, add column; their fields and buttons (screen spec F2). */
+.renameForm {
+  flex: 1;
+  min-width: 0;
+}
+.limitForm {
+  padding: 0 var(--space-2) var(--space-2);
+}
+.buttonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.limitForm .buttonRow {
+  margin-top: 0;
+}
+.fieldLabel {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+.textInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.textInput:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+.textInput[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.limitInput {
+  width: 88px;
+}
+.fieldError {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.fieldHint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+.primaryButton {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.primaryButton:hover {
+  background: var(--color-accent-hover);
+}
+.secondaryButton {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+:is(.primaryButton, .secondaryButton):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+:is(.primaryButton, .secondaryButton):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.addPanel {
+  flex: none;
+  box-sizing: border-box;
+  width: min(var(--column-width), 100vw - 48px);
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  scroll-snap-align: start;
+}
+.addFormInEmptyState {
+  max-width: var(--column-width);
+  margin: 0 auto;
+  text-align: left;
+}
+.addButton {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+@media (max-width: 480px) {
+  .primaryButton,
+  .secondaryButton {
+    height: 40px;
+  }
+}

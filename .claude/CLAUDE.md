@@ -30,7 +30,8 @@ no account: data lives in IndexedDB. Product brief: `product-definition.md`; sta
 - IndexedDB via Dexie 4 (`src/services/database/`); drag-and-drop via `@dnd-kit`
 - vitest + React Testing Library + fake-indexeddb; Playwright for e2e
 - Dev server in Docker (node:22-slim) on port 5173; health = static `/health.json`
-- Production: static `dist/` for GitHub Pages (base `/`, `public/CNAME` = todo.vaqcorp.com)
+- Production: static `dist/` for GitHub Pages (base `/`, `public/CNAME` = todo.vaqcorp.com),
+  published by `.github/workflows/deploy-pages.yml` on every push to `main`
 
 ### Folder map
 ```text
@@ -41,7 +42,9 @@ src/                  # app code (Claude.md inside)
   config.ts           # loadAppConfig (APP_ENV, APP_PORT)
   services/database/  # Dexie database
   components/         # one folder per glossary term (empty until features land)
-public/               # static files: health.json, CNAME
+public/               # published as-is to the site root: health.json, CNAME only (no notes here)
+site-publishing/      # public-files check, build guard, Pages workflow check (Claude.md inside)
+.github/workflows/    # deploy-pages.yml: check, build, publish to GitHub Pages (Claude.md inside)
 tests/                # Playwright e2e tests
 specs/                # Playwright test plans (planner agent)
 roadmap/              # backlog, sprints, progress log
