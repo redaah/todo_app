@@ -1,0 +1,133 @@
+/* One column: shell, header, count pill, actions menu, body (screen spec F2, "Column"). */
+.column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(var(--column-width), 100vw - 48px);
+  max-height: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  scroll-snap-align: start;
+}
+.columnOverLimit {
+  box-shadow: inset 0 2px 0 var(--color-warning);
+}
+.dropPlaceholder {
+  outline: 2px dashed var(--color-border-strong);
+  outline-offset: -2px;
+  background: var(--color-background);
+}
+/* Opacity, not visibility: the lifted handle must keep keyboard focus. */
+.dropPlaceholder > * {
+  opacity: 0;
+}
+.dragPreview {
+  box-shadow: var(--shadow-lg);
+  cursor: grabbing;
+  rotate: 1deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dragPreview {
+    rotate: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .column {
+    outline: 1px solid var(--color-border);
+  }
+}
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-2);
+}
+.iconButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.iconButton:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.iconButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.dragHandle {
+  touch-action: none;
+  cursor: grab;
+}
+.dragHandle[aria-pressed='true'] {
+  cursor: grabbing;
+}
+.icon,
+.warningIcon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.warningIcon {
+  width: 12px;
+  height: 12px;
+}
+.heading {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.countPill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.countPillOver {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+/* The card list inside scrolls; the add-card form stays pinned below it (F3). */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 480px) {
+  .iconButton {
+    width: 40px;
+    height: 40px;
+  }
+}

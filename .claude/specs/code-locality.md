@@ -38,6 +38,9 @@ src/modules/features/auth/actions/login.ts
 
 - Every folder with multiple files must have an `index` file.
 - Re-export only the public API; hide internal implementation.
+- Public API means what code outside the folder actually imports. Drop a re-export once no
+  file uses it. Tests and test helpers import the file they need directly, not the index.
+- Export from a file only what another file imports; keep the rest file-local.
 - This allows agents to load one file to understand the surface area.
 
 ```typescript

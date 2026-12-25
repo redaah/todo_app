@@ -1,0 +1,37 @@
+/* The board row, the empty board and F2's plain card titles (screen spec F2). */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--board-gap);
+  box-sizing: border-box;
+  height: calc(100vh - var(--topbar-height) - 96px);
+  min-height: 240px;
+  padding-bottom: var(--space-2);
+}
+@media (max-width: 480px) {
+  .row {
+    scroll-snap-type: x mandatory;
+  }
+}
+.emptyState {
+  max-width: 360px;
+  margin: var(--space-10) auto;
+  text-align: center;
+}
+.emptyIcon {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+.emptyHeading {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--font-size-xl);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.emptyText {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}

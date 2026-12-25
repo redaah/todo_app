@@ -1,0 +1,71 @@
+/* One checklist item row in the card editor: checkbox, text, delete (screen spec F9). */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.row:hover {
+  background: var(--color-surface-sunken);
+}
+.rowLabel {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: 6px;
+  cursor: pointer;
+}
+.checkbox {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+}
+.checkbox:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.itemText {
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+.rowLabel[data-done] .itemText {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.deleteButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.deleteButton:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.deleteButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (max-width: 480px) {
+  .row {
+    min-height: 40px;
+  }
+  .deleteButton {
+    width: 40px;
+    height: 40px;
+  }
+}

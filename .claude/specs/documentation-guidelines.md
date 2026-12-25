@@ -8,6 +8,8 @@ Every folder must contain a `Claude.md`. One exception: never put a `Claude.md` 
 other non-agent `.md`) inside `.claude/agents/`. Claude Code loads every `.md` there as an
 agent, so it would show up as a broken agent. `.claude/` itself is covered by its
 `CLAUDE.md`: do not add a second `Claude.md` (same file on a case-insensitive disk).
+`public/` has no `Claude.md` either: Vite publishes every file there to the live site, so
+`.claude/CLAUDE.md` describes it instead.
 
 A folder `Claude.md` describes:
 

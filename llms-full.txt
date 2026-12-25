@@ -30,25 +30,36 @@ filters only hide cards.
 - ESLint 10 flat config (typescript-eslint strict, react-hooks); Prettier
 - Docker dev server: node:22-slim, Vite on 5173; host port = APP_PORT (default 5173)
 - Health: static public/health.json → GET /health.json returns {"status":"ok"}
-- Production: npm run build → dist/, GitHub Pages at todo.vaqcorp.com (public/CNAME)
+- Production: npm run build → dist/, GitHub Pages at todo.vaqcorp.com (public/CNAME);
+  .github/workflows/deploy-pages.yml runs format:check, lint, typecheck, test, build on
+  every push to main, then publishes dist/ (a failing check stops the publish)
 
 ## Folders
 - index.html — page shell; loads src/main.tsx
-- src/main.tsx — startLanesApp: openLanesDatabase, then render LanesApp
-- src/lanes-app.tsx — root component (heading "Lanes")
+- src/main.tsx — startLanesApp: startLanesSession (open database, seed sample board once),
+  then render LanesApp; if the database cannot open, showStartupFailure puts a plain
+  message in #root
+- src/lanes-app.tsx — root component: providers, boards shell, backup buttons, open board
 - src/config.ts — loadAppConfig(env): APP_ENV, APP_PORT; used by vite.config.ts
-- src/services/database/ — LanesDatabase (Dexie, version 1, no tables yet)
-- src/components/ — one folder per glossary term (none yet)
-- public/ — health.json, CNAME
-- tests/ — Playwright tests (health.spec.ts, seed.spec.ts)
+- src/services/ — database (Dexie schema v2: boards, columns, cards, labels,
+  checklistItems, settings), dialogs, drag-and-drop, file-transfer, local-dates, results
+- src/components/ — one folder per glossary term: boards, columns, cards, labels,
+  board-filters, due-dates, checklists, backups (import refuses files over 20 MB unread)
+- public/ — published as-is to the site root: health.json, CNAME only (no Claude.md)
+- site-publishing/ — public-files check (checkPublicFilesForPublishing) + Vite build guard;
+  checkPagesWorkflow(parsed workflow, package scripts) guards deploy-pages.yml's shape
+- .github/workflows/ — deploy-pages.yml: build job (checks, upload dist) + deploy job
+- tests/ — Playwright tests, one <flow>.spec.ts per user journey; helpers/ for shared steps
 - specs/ — Playwright test plans from the planner agent
 - roadmap/ — backlog.json, progress.md, sprints/, designs/
 - .claude/ — CLAUDE.md, specs/, sprint-zero-manifest.md, agents/ (Playwright test agents)
 
 ## Flows (see .claude/specs/e2e-flows.md)
 - Health check: public/health.json; tests src/health.test.ts, tests/health.spec.ts
-- Open the app: main.tsx → openLanesDatabase → LanesApp; tests src/lanes-app.test.tsx,
-  src/services/database/lanes-database.test.ts, tests/seed.spec.ts
+- Open the app: main.tsx → startLanesSession → LanesApp (or showStartupFailure); tests
+  src/lanes-app.test.tsx, src/show-startup-failure.test.ts, tests/seed.spec.ts
+- Boards, columns, cards, filters, due dates and checklists, backups: one file each in
+  .claude/specs/e2e-flows/
 
 ## Commands (repo root, one per call)
 - Start: ./init.sh (docker compose up --build --wait, then curl /health.json)
@@ -60,7 +71,7 @@ filters only hide cards.
 ## Spec summaries (.claude/specs/)
 - architecture: services (no business rules) vs components (one per domain term);
   dependencies point entry → components → services → IndexedDB
-- folder-structure: every folder has Claude.md (not .claude/agents/ or .claude/)
+- folder-structure: every folder has Claude.md (not .claude/agents/, .claude/ or public/)
 - code-guidelines: ≤150 lines per file, small functions, rules as plain functions,
   named exports, no any, no dangerouslySetInnerHTML
 - naming-conventions: kebab-case files, PascalCase components/types, camelCase functions

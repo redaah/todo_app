@@ -6,8 +6,10 @@ All code must follow a consistent, AI-native folder architecture.
 
 - `src/services/`   — shared reusable logic (database access, file export helpers).
 - `src/components/` — domain-specific business logic and UI, one folder per glossary term.
-- `public/`         — static files copied as-is to the site root (`health.json`, `CNAME`).
+- `public/`         — static files published as-is to the site root (only `health.json`, `CNAME`; no `Claude.md`).
 - `tests/`          — Playwright e2e tests (the Playwright config's `testDir`).
+- `site-publishing/` — Node-only checks for the published site (public files, Pages workflow).
+- `.github/workflows/` — GitHub Actions; `deploy-pages.yml` checks, builds and publishes to Pages.
 - `/specs/`         — Playwright test plans, written by the planner test agent (web apps).
 - `/.claude/specs/` — the repo's rules (these spec files).
 
@@ -17,7 +19,8 @@ Projects may add more folders, but they must follow the same principles.
 
 1. Every folder MUST have a `Claude.md`, except `.claude/agents/` (every `.md` there
    loads as an agent; see `documentation-guidelines.md`) and `.claude/` itself (its
-   `CLAUDE.md` covers it; a second `Claude.md` is the same file on case-insensitive disks).
+   `CLAUDE.md` covers it; a second `Claude.md` is the same file on case-insensitive disks),
+   and `public/` (Vite publishes every file there; `.claude/CLAUDE.md` describes it).
 2. Avoid unnecessary nesting: keep paths as short and meaningful as possible.
 3. Components must not import other components directly in a tangled way.
    - Prefer services as the shared dependency layer.

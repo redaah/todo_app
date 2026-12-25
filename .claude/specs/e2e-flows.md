@@ -28,8 +28,8 @@ One `## Flow — <name>` section per flow. Required fields:
 
 Optional: **Notes** for dynamic dispatch, reflection or outside callers.
 
-Keep this file ≤ 150 lines. If it grows past that, split it into `.claude/specs/e2e-flows/`
-with one file per domain and an index here.
+Each file stays ≤ 150 lines: the flows live in `.claude/specs/e2e-flows/`, one file per
+domain, listed below.
 
 ---
 
@@ -51,23 +51,12 @@ with one file per domain and an index here.
 
 ## Flows
 
-## Flow — Health check
-
-- **Entry point:** `public/health.json` (static file served at `GET /health.json`; no server)
-- **Code index:**
-  - `vite.config.ts:defineConfig` (dev server on `APP_PORT`, serves `public/`)
-  - `src/config.ts:loadAppConfig`
-  - `public/health.json`
-- **Integration test:** `src/health.test.ts`
-- **E2E test:** `tests/health.spec.ts`
-- **Notes:** used by the compose healthcheck and `init.sh`.
-
-## Flow — Open the app
-
-- **Entry point:** `index.html` → `src/main.tsx:startLanesApp` (page `/`)
-- **Code index:**
-  - `src/main.tsx:startLanesApp`
-  - `src/services/database/lanes-database.ts:openLanesDatabase`
-  - `src/lanes-app.tsx:LanesApp`
-- **Integration test:** `src/lanes-app.test.tsx`, `src/services/database/lanes-database.test.ts`
-- **E2E test:** `tests/seed.spec.ts`
+- `e2e-flows/app-and-boards.md` — health check, open the app, create, rename, switch and
+  delete boards
+- `e2e-flows/columns.md` — add, rename, limit, reorder and delete columns
+- `e2e-flows/cards.md` — add, move and edit cards; create, attach and detach labels
+- `e2e-flows/due-dates-checklists.md` — set and clear a due date (overdue badge), add, tick
+  and delete checklist items (tile progress)
+- `e2e-flows/board-filters.md` — search and filter the open board's cards; card moves
+  blocked while a filter is active
+- `e2e-flows/backups.md` — export every board to a JSON file; import a file to replace them

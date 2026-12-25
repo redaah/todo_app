@@ -6,14 +6,14 @@
       "description": "Vite publishes every file in public/, so public/Claude.md would go live on todo.vaqcorp.com. Move that folder note out of public/ and describe public/ in .claude/CLAUDE.md instead, so the built site holds only health.json and CNAME besides the app.",
       "priority": "P1",
       "tags": ["deploy", "docs"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "a public-files check that takes a list of paths", "when": "it runs on ['CNAME', 'health.json', 'Claude.md'], on ['CNAME'], and on every file found recursively under public/ on disk", "then": "the first fails with a message naming 'Claude.md', the second fails naming the missing 'health.json', and public/ on disk passes (exactly CNAME and health.json, no hidden or nested files)", "verify": "unit" },
         { "id": "AC-2", "given": "a clean checkout", "when": "a test runs the Vite build into a temporary folder", "then": "the folder's top-level entries are exactly index.html, assets/, CNAME and health.json, and no .md file exists anywhere inside it", "verify": "integration" },
         { "id": "AC-3", "given": "the docs", "when": "a test reads .claude/CLAUDE.md and .claude/specs/folder-structure.md", "then": "the folder-map line for public/ in .claude/CLAUDE.md names health.json and CNAME and contains the word 'published', and Rule 1 of folder-structure.md lists `public/` among the folders with no Claude.md", "verify": "unit" },
         { "id": "AC-4", "given": "the app started with ./init.sh", "when": "tests/health.spec.ts requests /health.json and /Claude.md", "then": "/health.json answers 200 with {\"status\":\"ok\"}, and the /Claude.md response body does not contain '# public/' (the note is no longer served)", "verify": "e2e" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F8-code-design.md",
       "depends_on": [],
       "notes": "Found during sprint-zero (public/Claude.md ships with the site). Chosen fix: document public/ in .claude/CLAUDE.md (the repo root has no Claude.md) and exempt public/ from the every-folder-has-a-Claude.md rule. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied a testable public-files check with failing fixtures, top-level wording for dist/, exact doc checks, and a /Claude.md check in the e2e test. Rejected: dropping the doc check (kept with exact, minimal phrases so it stays machine-checkable); calling the build check something other than 'integration' (the kit only offers unit, integration, e2e). Approved unattended (recommended option)."
     },
@@ -23,14 +23,14 @@
       "description": "A GitHub Actions workflow checks and builds the site on every push to main and publishes dist/ to GitHub Pages at https://todo.vaqcorp.com/. A failing check stops the publish, so a broken build never goes live.",
       "priority": "P1",
       "tags": ["ci", "deploy"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": ".github/workflows/deploy-pages.yml", "when": "a test parses it", "then": "it runs on push to main and on workflow_dispatch; has jobs 'build' and 'deploy'; build uses actions/checkout, Node 22, npm ci, npm run format:check, npm run lint, npm run typecheck, npm run test, npm run build, then actions/upload-pages-artifact with path 'dist'; deploy uses actions/deploy-pages; permissions are contents: read, pages: write, id-token: write; every 'npm run <script>' it calls exists in package.json", "verify": "unit" },
         { "id": "AC-2", "given": "the workflow check", "when": "it runs on the real workflow and on fixtures where deploy lacks 'needs: build', a check step comes after the upload, a step has continue-on-error: true, a command ends in '|| true', or deploy has if: always()", "then": "the real workflow passes and each fixture fails with a message naming its problem", "verify": "unit" },
         { "id": "AC-3", "given": "a clean checkout", "when": "a test runs the Vite build into a temporary folder", "then": "CNAME trimmed equals 'todo.vaqcorp.com', health.json parses to {\"status\":\"ok\"}, and every script src and stylesheet href in index.html starts with '/assets/' and names a file that exists in assets/", "verify": "integration" },
         { "id": "AC-4", "given": "the built site served with 'npm run preview' on APP_PORT", "when": "a browser opens '/'", "then": "the 'Lanes' heading is shown and the console has no errors", "verify": "e2e" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F7-code-design.md",
       "depends_on": ["F8"],
       "notes": "From .claude/sprint-zero-manifest.md Section 8 (not covered by sprint-zero). Manual steps for the owner: set the repo's Pages source to 'GitHub Actions', point todo.vaqcorp.com DNS at GitHub Pages, and check the first publish at https://todo.vaqcorp.com/health.json after the first push. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied exact job and step names, contents: read, script-exists check, failure-bypass fixtures, trimmed/parsed file checks, asset-exists check, and a browser check of the built bundle. Rejected: a live-site smoke test (cannot run before the first push; left as a manual step above); running Playwright in the workflow (e2e needs the Docker app from ./init.sh; it runs locally in the sprint loop). Approved unattended (recommended option)."
     },
@@ -40,7 +40,7 @@
       "description": "A user can create, rename, switch between and delete boards, and the boards stay saved in this browser. The very first visit opens a sample product-launch board so the app makes sense at a glance. This item also adds the Dexie tables (boards, columns, cards, labels, checklist items) that every later item uses.",
       "priority": "P1",
       "tags": ["boards", "storage"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "an empty database and today '2026-03-10'", "when": "the app starts, and then starts a second time", "then": "after the first start exactly one board named 'Product launch' is saved and its name is shown as the open board; the database holds at least 3 columns, 3 labels and 1 checklist item for it, a card due '2026-03-09' that is not in the last column, and a column holding more cards than its limit; after the second start there is still exactly one board", "verify": "integration" },
         { "id": "AC-2", "given": "the app open on the sample board", "when": "the user clicks 'New board' and submits '   ', then submits '  Q3 plan  ', then reloads the page", "then": "'   ' shows 'Board name must be 1–60 characters' and adds no board; 'Q3 plan' (trimmed) is listed in the board switcher, is the open board, and has no columns; after the reload it is still listed and still open", "verify": "e2e" },
@@ -49,7 +49,7 @@
         { "id": "AC-5", "given": "two saved boards, each with columns, cards, labels and checklist items", "when": "the user clicks 'Delete board' on the open one, clicks 'Cancel', then clicks 'Delete board' and 'Delete', then reloads", "then": "an in-page dialog names the board; after 'Cancel' nothing changes; after 'Delete' the board and all its columns, cards, labels and checklist items are gone from the database, the other board's rows are all unchanged, and the other board is open, also after the reload", "verify": "e2e" },
         { "id": "AC-6", "given": "only one saved board, after the sample board was seeded once", "when": "the user deletes it, confirms, and reloads the page", "then": "the page shows 'No boards yet' and a 'New board' button before and after the reload, and the database holds no board, column, card, label or checklist rows (the sample board does not come back)", "verify": "e2e" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F1-code-design.md",
       "depends_on": [],
       "notes": "From product-definition.md (MVP feature 1). Sample dates are computed from 'today' so one card is always overdue. Decided: the sample board is seeded only once per browser (a stored marker), so deleting every board does not bring it back; the glossary's Board invariant 'A first visit (no boards saved)' must be updated to match when this item is built. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied the seeded-once marker, a blank name through the New board form, padded-name cases, reloads after rename and delete, checks that the other board's rows survive, a checklist item in the sample, and an in-page dialog. Rejected: none. Approved unattended (recommended option)."
     },
@@ -59,7 +59,7 @@
       "description": "A user can add, rename, drag to reorder and delete the columns of a board, and set an optional card limit per column. When a column holds more cards than its limit its header warns with the count, so work does not pile up. Moving into a full column stays allowed: the warning is the rule, not a block.",
       "priority": "P1",
       "tags": ["columns"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "an open board with columns A, B", "when": "the user submits '   ' in the add-column field, then '  Review ', then reloads", "then": "'   ' shows 'Column name must be 1–60 characters' and adds nothing; 'Review' appears as the last column; after the reload the columns are A, B, Review", "verify": "e2e" },
         { "id": "AC-2", "given": "column names '', '   ', 61 characters, 61 characters padded with spaces, and limits '0', '-1', '100', '2.5', '1e1', 'abc'", "when": "each is checked by the column name and card limit rules", "then": "names are refused with 'Column name must be 1–60 characters' (length counted after trimming), limits with 'Limit must be a whole number from 1 to 99'; an empty limit (no limit), '1' and '99' are accepted", "verify": "unit" },
@@ -68,7 +68,7 @@
         { "id": "AC-5", "given": "column 'Doing' holding 2 cards and an empty column 'Later', seeded in the database next to other columns", "when": "the user deletes each", "then": "'Doing' opens an in-page dialog 'Delete column \"Doing\" and its 2 cards?'; 'Cancel' keeps the column and its cards in the database; confirming removes them; 'Later' is removed with no dialog; all other columns and cards are unchanged", "verify": "e2e" },
         { "id": "AC-6", "given": "a column 'Doing' with no limit", "when": "the user renames it to '   ', then to '  Next  ', sets its limit to '5', then to '0', then clears it, reloading after each saved change", "then": "'   ' shows the column name message and keeps 'Doing'; 'Next' is saved; the header shows 'N / 5'; '0' shows the limit message and the saved limit stays 5; after clearing, the header shows the count alone", "verify": "e2e" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F2-code-design.md",
       "depends_on": ["F1"],
       "notes": "From product-definition.md (MVP feature 2). Test cards are seeded in the database because adding cards comes in F3. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied invalid input through the add form, '-1' and '1e1', exact header text and 'Over limit', an Escape case, in-page dialogs, survival of other rows, and valid rename plus set/change/clear limit with reloads. Rejected: testing a move into a full column here (it is F3 AC-6, where moving exists). Approved unattended (recommended option)."
     },
@@ -78,7 +78,7 @@
       "description": "A user can add cards to a column and drag them within a column or into another one with mouse, touch or keyboard. The order is kept exactly as the user left it, across reloads. This is the heart of the board.",
       "priority": "P1",
       "tags": ["cards", "drag-and-drop", "accessibility"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "column 'To do' holding card 'Plan launch'", "when": "the user types '  Write press release ' in that column's add-card field, presses Enter, and reloads", "then": "the field is cleared and 'To do' shows 'Plan launch', 'Write press release' in that order, before and after the reload", "verify": "e2e" },
         { "id": "AC-2", "given": "a column's add-card field and saved cards", "when": "the user submits '   ', then a title of 121 characters after trimming, then 120 characters padded with spaces", "then": "the first two show 'Card title must be 1–120 characters', keep the typed text in the field, and leave every stored card exactly as before; the third is saved as the 120-character title", "verify": "integration" },
@@ -87,7 +87,7 @@
         { "id": "AC-5", "given": "a 360×740 touch screen with column 'To do' holding 'Plan launch' and an empty column 'Doing'", "when": "the user drags 'Plan launch' by touch into 'Doing' and reloads", "then": "'Plan launch' is in 'Doing' before and after the reload; the first column's add-card field lies fully inside the viewport and document.documentElement.scrollWidth is 360 (columns scroll inside the board area)", "verify": "e2e" },
         { "id": "AC-6", "given": "column A holding 3 cards and column B with limit 5 holding 5 cards, in the database", "when": "the board's move action moves A's middle card to the top of B", "then": "the move succeeds; B's saved positions are 0..5 and A's are 0..1 with no gaps or duplicates; B's header reads '6 / 5'", "verify": "integration" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F3-code-design.md",
       "depends_on": ["F2"],
       "notes": "From product-definition.md (MVP feature 3, part 1: add and move). Split from 'Cards and drag-and-drop'. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied a non-empty starting column, typed text kept on error, full stored-card comparison, padded 120-character title, mouse drop into an empty column, Escape as the move error case, exact 360px visibility checks, and AC-6 moved from unit to integration with source-column positions. Rejected: none. Approved unattended (recommended option)."
     },
@@ -97,7 +97,7 @@
       "description": "A user opens a card to change its title and description and to tag it with coloured labels. Labels belong to one board, so each board keeps its own set. Typed text is always shown as plain text.",
       "priority": "P1",
       "tags": ["cards", "labels"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "a card 'Draft blog post'", "when": "the user opens it by click, changes the title to 'Publish blog post', types a description, clicks 'Save', reloads, opens it with Enter on the focused card, edits the title and presses Escape", "then": "the board shows 'Publish blog post'; after the reload the editor shows the new title and description; Escape closes the editor without saving the last edit", "verify": "e2e" },
         { "id": "AC-2", "given": "an open card editor with a changed description", "when": "the user saves with the title '', then '   ', then 121 characters after trimming", "then": "each shows 'Card title must be 1–120 characters', the editor stays open, and the database and the board card keep the old title and old description", "verify": "integration" },
@@ -106,7 +106,7 @@
         { "id": "AC-5", "given": "board A with label 'Urgent' and two cards, and board B with label 'Later'", "when": "the user opens the second card on A and a card on B", "then": "A's card offers 'Urgent' and not 'Later'; B's card offers 'Later' and not 'Urgent'", "verify": "integration" },
         { "id": "AC-6", "given": "label names '', '   ', 31 characters, and 'urgent' on a board that already has 'Urgent'", "when": "each is checked by the label name rule", "then": "the first three are refused with 'Label name must be 1–30 characters' and the duplicate (case ignored) with 'A label with this name already exists'; 'Bug' and 30 characters are accepted", "verify": "unit" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F4-code-design.md",
       "depends_on": ["F3"],
       "notes": "From product-definition.md (MVP feature 3, part 2: card details). Assumed (brief gives none): label names 1–30 characters, unique per board ignoring case; six fixed label colours; 'Save' saves and Escape discards; descriptions have no length limit. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied one save model, both open methods, blank and padded title cases, editor-open-on-error, scoped plain-text checks including label names, named colours, persistence after attach and detach, the positive label case, and label-name errors. Rejected: none. Approved unattended (recommended option)."
     },
@@ -116,14 +116,14 @@
       "description": "A user gives a card a due date and a checklist of steps. Overdue cards stand out and a card shows its checklist progress as 'done / total', so the board shows at a glance what is late and how far each card is.",
       "priority": "P1",
       "tags": ["cards", "due-dates", "checklists"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "today '2026-03-10' and due dates stored as local 'YYYY-MM-DD' strings", "when": "the overdue rule checks cards", "then": "due '2026-03-09' and not in the last column is overdue; due '2026-03-10', due '2026-03-09' in the last column, no due date, and any card on a one-column board are not overdue; the result is the same with the process timezone set to America/New_York and to Asia/Tokyo", "verify": "unit" },
         { "id": "AC-2", "given": "a board with at least two columns, a card in the first column, and the browser timezone set to America/New_York", "when": "the user (1) sets its due date to yesterday and reloads, (2) moves it to the last column, (3) moves it back, (4) sets the due date to tomorrow, (5) sets yesterday again and clears the date", "then": "the card on the board shows 'Overdue' after step 1 (also after the reload, with the date still set), not after step 2, again after step 3, not after step 4, and not after step 5, where the editor shows no due date", "verify": "e2e" },
         { "id": "AC-3", "given": "an open card editor", "when": "the user adds checklist items 'Draft', 'Review', 'Send', ticks 'Draft' and reloads the page", "then": "the card on the board shows '1 / 3' before and after the reload, and the editor lists Draft, Review, Send in that order with only 'Draft' ticked", "verify": "e2e" },
         { "id": "AC-4", "given": "a card with checklist items 'Draft' (ticked) and 'Review' (not ticked), showing '1 / 2'", "when": "the user submits '   ' as a new item, then deletes 'Draft', then deletes 'Review', and the component is remounted from the database", "then": "the blank item is not added ('1 / 2' stays); after deleting 'Draft' the card shows '0 / 1'; after deleting 'Review' no progress text is shown (not '0 / 0'); after remount the database holds no checklist items for the card", "verify": "integration" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F9-code-design.md",
       "depends_on": ["F4"],
       "notes": "From product-definition.md (MVP feature 3, part 3: due date and checklist). Split from 'Cards and drag-and-drop' so no item has more than 6 criteria. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied local-date and timezone checks, one-column board, reload and clear-date steps, the move-back step, board-card progress, and exact delete counts. Rejected: a malformed-date error case (the date input cannot produce one; bad dates in files are refused by F6 import); adding F2/F3 to depends_on (already reached through F4). Approved unattended (recommended option)."
     },
@@ -133,7 +133,7 @@
       "description": "A user narrows the board by text, by label and by due state (overdue, due this week, no date), and sees how many cards match. Filters only hide cards; they never change or reorder data.",
       "priority": "P2",
       "tags": ["filters"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "ordered columns (the last one known), cards, and today Wednesday '2026-03-11'", "when": "the filter rule runs", "then": "text matches title or description ignoring case and surrounding spaces, '   ' means no text filter, and '[' is matched literally; one label keeps cards with it; 'Overdue' uses the overdue rule (a past-due card in the last column is excluded); 'Due this week' keeps due '2026-03-11' to Sunday '2026-03-15' and not Monday '2026-03-16' (on a Sunday only that day); 'No date' keeps cards without a due date; text, label and due state must all match; the result keeps the input order and the input is not changed", "verify": "unit" },
         { "id": "AC-2", "given": "a board with 10 cards in 2 columns, 'press' in one card's title and another card's description, and a column with limit 5 holding 6 cards", "when": "the user types 'press' in the search box and then clears it", "then": "only the 2 cards show with '2 of 10 cards' and the over-limit header still reads '6 / 5'; after clearing, all 10 show in their original order, the count text is gone, and every database row equals its state before the search", "verify": "integration" },
@@ -141,7 +141,7 @@
         { "id": "AC-4", "given": "the sample board, seeded with the browser clock fixed at '2026-03-11'", "when": "the user picks 'Overdue', then 'Due this week', then 'No date', then a label with 'Overdue', then 'Clear filters', then sets a filter and reloads", "then": "each choice shows at least one card, every visible card meets the choice and every hidden card fails it, and the count reads 'X of Y cards' with X the visible cards; 'Clear filters' brings back every card; after the reload the search text, label and due state are all cleared", "verify": "e2e" },
         { "id": "AC-5", "given": "a board with an active filter", "when": "the user tries to drag a card by mouse or keyboard", "then": "the card does not move, the stored order is unchanged, and the hint 'Clear filters to move cards' is shown", "verify": "integration" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F5-code-design.md",
       "depends_on": ["F4", "F9"],
       "notes": "From product-definition.md (MVP feature 4). Assumed: weeks run Monday–Sunday; one label and one due state at a time; filters are not saved across reloads; dragging is off while a filter is active so hidden cards' order cannot be disturbed. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied last-column input, the Sunday rule, AND combination, whitespace and '[' search, title-vs-description matches, total counts in headers, fixed counts, a non-text zero-result case, a fixed browser clock, every due state on screen, full clearing, and dragging while filtered. Rejected: naming exact sample card ids (the sample content is designed in F1; the check uses 'meets the choice' instead). Approved unattended (recommended option)."
     },
@@ -151,7 +151,7 @@
       "description": "A user exports all boards to a JSON file and imports them back, so their work can be backed up or moved to another browser. A file that is not a valid Lanes export is refused and nothing changes.",
       "priority": "P2",
       "tags": ["storage", "backup"],
-      "status": "ready",
+      "status": "done",
       "acceptance_criteria": [
         { "id": "AC-1", "given": "two boards with columns (one with a limit), cards with descriptions, labels, due dates and checklist items (one ticked), and local today '2026-03-10'", "when": "the export builder runs", "then": "the file name is 'lanes-backup-2026-03-10.json' and the content is { format: 'lanes-export', version: 1, boards: [...] } where boards, columns, cards and checklist items are in display order and carry every field: board name and labels (name, colour); column name and limit; card title, description, due date and label names; checklist item text and done", "verify": "unit" },
         { "id": "AC-2", "given": "an export of two full boards and a database holding other boards", "when": "the file is imported and 'Replace' is confirmed", "then": "exporting the database again gives content equal to the original file, and the first imported board is shown on screen", "verify": "integration" },
@@ -160,7 +160,7 @@
         { "id": "AC-5", "given": "saved boards and a valid file", "when": "a database write fails partway through 'Replace'", "then": "'Import failed; your boards are unchanged' is shown and every table equals its state before (one transaction)", "verify": "integration" },
         { "id": "AC-6", "given": "the sample board with an added card 'Imported card'", "when": "the user clicks 'Export', then in a fresh browser context imports the downloaded file and clicks 'Replace'", "then": "a 'lanes-backup-*.json' download happens, and the fresh context shows 'Product launch' with 'Imported card' in it", "verify": "e2e" }
       ],
-      "design_ref": null,
+      "design_ref": "roadmap/designs/F6-code-design.md",
       "depends_on": ["F4", "F9"],
       "notes": "From product-definition.md (MVP feature 5; saving on the device is built into F1–F4 and F9). Assumed: import replaces all boards after confirmation (no merge); the whole file is validated before one all-or-nothing write. Second opinion (gemini-4-argon, kimi-k3.1-pro): applied a unit-tested export builder with every field, re-export comparison, version and business-rule validation, singular dialog text, re-import after Cancel, no orphan rows, a write-failure case, and an e2e card that the sample does not already have. Rejected: none. Approved unattended (recommended option)."
     }

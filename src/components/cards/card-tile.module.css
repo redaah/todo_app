@@ -1,0 +1,83 @@
+/* One card tile, its drop placeholder and its lifted copy (screen spec F3, "Card tile"). */
+.item {
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: box-shadow var(--motion-fast);
+}
+.tile:hover {
+  box-shadow: var(--shadow-md);
+}
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.tile[aria-pressed='true'] {
+  cursor: grabbing;
+}
+/* A held press on a tile while a board filter blocks card moves (F5). */
+.tile.moveBlocked {
+  cursor: not-allowed;
+}
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+/* F9 meta row under the title: due date left, checklist progress right; gone when empty. */
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.metaRow:empty {
+  display: none;
+}
+/* The slot where the card will land: same height, contents hidden, dashed outline. */
+.dropPlaceholder {
+  border-radius: var(--radius-md);
+  outline: 2px dashed var(--color-border-strong);
+  outline-offset: -2px;
+  background: var(--color-background);
+}
+/* Opacity, not visibility: the lifted tile must keep keyboard focus. */
+.dropPlaceholder > * {
+  opacity: 0;
+}
+.lifted {
+  box-shadow: var(--shadow-lg);
+  cursor: grabbing;
+  rotate: 1deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lifted {
+    rotate: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .tile {
+    outline: 1px solid var(--color-border);
+  }
+}

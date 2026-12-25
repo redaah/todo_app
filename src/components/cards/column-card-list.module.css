@@ -1,0 +1,96 @@
+/* A column's card list, its "No cards yet" box and the pinned add-card form (screen spec F3). */
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 72px;
+  padding: 0 var(--space-2) var(--space-2);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.noCards {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  box-sizing: border-box;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.addForm {
+  flex: none;
+  padding: var(--space-2);
+}
+.addRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.titleInput {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.titleInput::placeholder {
+  color: var(--color-text-muted);
+}
+.titleInput:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+.titleInput[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.addButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+.addButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.addButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.fieldError {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+@media (max-width: 480px) {
+  .titleInput,
+  .addButton {
+    height: 40px;
+  }
+}

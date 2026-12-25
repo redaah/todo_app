@@ -1,0 +1,87 @@
+/* Due date on a card tile and in the card editor (screen spec F9). Only F1 tokens. */
+.icon {
+  flex: none;
+}
+.dueDate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.overdueDate {
+  color: var(--color-warning);
+}
+.overdueBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.fieldLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dateInput {
+  width: 200px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  color-scheme: light dark;
+}
+.dateInput:focus-visible,
+.clearButton:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.clearButton:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+@media (max-width: 480px) {
+  .dateInput {
+    width: 100%;
+    height: 40px;
+  }
+  .clearButton {
+    height: 40px;
+  }
+}

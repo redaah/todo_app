@@ -1,0 +1,146 @@
+/* The card editor's Labels group and New label fields (screen spec F4, "Labels section"). */
+.labels,
+.newLabel,
+.colours {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.newLabel {
+  margin-top: var(--space-3);
+}
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+.emptyText {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.attachList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.labelChip,
+.colourChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  accent-color: var(--chip-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.labelChip:focus-within,
+.colourChip:focus-within {
+  box-shadow: var(--focus-ring);
+}
+.labelChip input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.labelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fieldLabel {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+.nameRow {
+  display: flex;
+  gap: var(--space-2);
+}
+.nameInput {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.nameInput:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.nameInput[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.createButton {
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.createButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.fieldError {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.coloursLegend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+.colourDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: currentcolor;
+}
+.colourChip:has(input:checked) .colourDot {
+  width: 6px;
+  height: 10px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  border-radius: 0;
+  background: none;
+  rotate: 45deg;
+}
+.labelChip[data-selected],
+.colourChip:has(input:checked) {
+  box-shadow: inset 0 0 0 2px currentcolor;
+}
+@media (max-width: 480px) {
+  .labelChip,
+  .colourChip,
+  .nameInput,
+  .createButton {
+    height: 40px;
+  }
+}

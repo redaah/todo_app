@@ -1,20 +1,13 @@
 .page {
   min-height: 100vh;
-  padding: 1.5rem 1rem;
+  overflow-x: clip;
 }
-
-.header {
-  max-width: 72rem;
-  margin: 0 auto;
+/* The open board: filter bar and "No cards match" banner on top, the columns below. */
+.openBoard {
+  display: flex;
+  flex-direction: column;
 }
-
-.title {
-  margin: 0;
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
-}
-
-.tagline {
-  margin: 0.25rem 0 0;
-  color: var(--color-text-muted);
+.columnsArea {
+  flex: 1;
+  min-height: 0;
 }
