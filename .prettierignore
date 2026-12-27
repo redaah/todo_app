@@ -1,9 +1,0 @@
-*.md
-.claude/
-specs/
-roadmap/
-package-lock.json
-dist/
-coverage/
-test-results/
-playwright-report/
